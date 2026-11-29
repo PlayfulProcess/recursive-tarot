@@ -204,6 +204,19 @@ DESCRIPTION = """# Book T — the Golden Dawn's 78 cards
 
 **What this is:** the 78 tarot cards as the Golden Dawn's Book T (about 1888) describes them, each card in Book T's own words. **The pictures are new:** painted in October 2026 with an AI image model, each from Book T's words for that card, not from any old deck.
 
+**Printed, and made on recursive.eco.** A printed copy of this deck (the 78 cards, a card of rules
+and credits, and a booklet of Book T's meanings) is being published on The Game Crafter; it can be
+bought there from December 2026. The deck was made on [recursive.eco](https://recursive.eco), a
+free place to make and use decks of cards, tarot first. There you can play a deck card by card and
+draw a reading; lay out a spread, or make your own; make your own deck; share a deck or a reading
+session, and work on a deck with other people; and send a deck you made to The Game Crafter to
+print, as this one was. All of it can also be done by talking to an AI assistant: connect Claude or
+Gemini to recursive.eco's MCP server, `https://recursive.eco/api/mcp`
+([how to connect](https://recursive.eco/api/mcp/docs)), and ask it to build a deck, draw a spread
+or get a deck ready to print. Quick links: [play this deck](https://recursive.eco/play?id=2000ad96-70c6-4aa4-a6fb-c22cce5e9cc7),
+[every card, one page each](https://tarot.recursive.eco/book-t/),
+[Book T's cards in the sky](https://tarot.recursive.eco/book-t/decans.html).
+
 Book T is the Golden Dawn's own book of the tarot, set down mainly by S. L. MacGregor Mathers
 around 1888 and kept for initiates. Crowley printed it in *The Equinox* I(8), London, 1912. It is
 public domain.
