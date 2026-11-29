@@ -609,6 +609,21 @@ def eco_public():
     return ids.get("ids", {}), set(ids.get("_public_now", [])) | ECO_PUBLIC_EXTRA
 
 
+def book_t_wheel(caption):
+    """tarot/book-t/wheel.svg (scripts/build_book_t_wheel.py), inline so its pieces link to the cards."""
+    svg = open(os.path.join(ROOT, "tarot", BT_DECK, "wheel.svg"), encoding="utf-8").read().strip()
+    css = ("<style>.wheel{margin:18px auto;max-width:680px}.wheel svg{display:block;width:100%;height:auto}"
+           ".wheel figcaption{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}</style>")
+    return f'{css}<figure class="wheel">{svg}<figcaption>{caption}</figcaption></figure>'
+
+
+WHEEL_CAPTION = ("Book T's cards in the sky: from the rim inward, the Knights, Queens and Princes (each from 20° of one sign "
+                 "to 20° of the next), the thirty-six small cards on their decans with their planets, the twelve signs with "
+                 "their Keys and Hebrew letters, and at the North Pole the four Princesses round the four Aces, each quarter "
+                 "over its Kerubic sign. 0° Leo at the top, where Book T starts. Every piece opens its card. The ten Keys of "
+                 "the planets and elements have no place in the zodiac. Drawn from the deck's metadata, CC-BY-SA-4.0.")
+
+
 # ── Book T: one page per card, the decans, an index ─────────────────────────────────────────
 def build_book_t(files):
     g = load(f"tarot/{BT_DECK}/grammar.json")
@@ -727,6 +742,7 @@ Data: <a href="{GITHUB}tarot/{BT_DECK}/grammar.json">tarot/{BT_DECK}/grammar.jso
 <p class="kicker">Book T · 1912 · the thirty-six small cards</p>
 <h1>The decans: thirty-six small cards</h1>
 <div class="prose">{md_paras(dec_ch['sections'].get('About', ''))}</div>
+{book_t_wheel(esc(WHEEL_CAPTION))}
 <table class="dt"><thead><tr><th>Decan</th><th>Planet in sign</th><th>Card</th><th>Sephirah</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
 {DRAFT}
@@ -759,6 +775,8 @@ Data: <a href="{GITHUB}tarot/{BT_DECK}/grammar.json">tarot/{BT_DECK}/grammar.jso
 <div class="actions"><a class="btn primary" href="../pages/book-t.html">Read the whole 1912 text</a>
 <a class="btn" href="decans.html">The 36 decans</a>
 {f'<a class="btn" href="{PLAY}{eco}&amp;pane=cards">Play it on recursive.eco</a>' if eco else ''}</div>
+<h2 id="wheel">The wheel of the heavens</h2>
+{book_t_wheel(esc(WHEEL_CAPTION))}
 {''.join(secs)}
 <p class="fine">Text: Book T (1912), public domain. Pictures and arrangement CC-BY-SA-4.0 (PlayfulProcess).
 Data: <a href="{GITHUB}tarot/{BT_DECK}/grammar.json">tarot/{BT_DECK}/grammar.json</a>.</p>"""
