@@ -46,6 +46,33 @@ WAITE_HEAD = ("*A. E. Waite, a member of the Golden Dawn, in* The Pictorial Key 
               " Reversed meanings are Waite's; Book T has none (it reads a card as ill dignified instead).*")
 # Book T's Prince and Princess are Waite's King and Page: the header names Waite's card.
 WAITE_CARD = {"Prince": " (Waite's King)", "Princess": " (Waite's Page)"}
+# Which Waite card a Book T court card pairs with (her Dec 8 2026 ask): the courts do not map one to one.
+# Two honest matches, by name and picture or by place in the family; research/synthesis/court-cards-names.md.
+RWS_PLAY = "https://recursive.eco/play?id=48b91a88-13ad-4e7f-934c-ab01d125fc8a&mode=cards&node=%s-%s"
+PAIR_HEAD = ("**Which Waite card?** *Our note, not Waite's or Book T's. Book T's court cards do not map one to one"
+             " onto Waite's; there are two honest matches"
+             " ([the comparison](https://github.com/PlayfulProcess/recursive-tarot/blob/main/research/synthesis/court-cards-names.md)).*")
+PAIR = {
+    "Knight": ("- **By the picture: Waite's [Knight](%(knight)s).** Both ride a horse, and the 1912 card list calls this"
+               " figure the Knight. Waite's words above are his Knight's.\n"
+               "- **By place in the family: Waite's [King](%(king)s).** Book T heads this figure among \"The Four"
+               " Kings\": the Father of the suit, its Fire, the senior court. The 1912 printing notes that \"the Kings"
+               " are now called Knights\". Most tables from the Thoth deck to Waite's use this match.\n"
+               "- **Why not only one:** Waite's King sits on a throne and does not ride; Waite's Knight rides but ranks"
+               " below his King, where Book T's horseman ranks first."),
+    "Queen": ("- **Waite's [Queen](%(queen)s), both ways.** Both are the Mother of the suit, seated on a throne."
+              " Book T makes her the Water of the suit; Waite gives his courts no element."),
+    "Prince": ("- **By the 1912 name: Waite's [King](%(king)s).** The 1912 card list calls this figure the King."
+               " Waite's words above are his King's.\n"
+               "- **By place in the family: Waite's [Knight](%(knight)s).** Book T heads this figure among \"The Four"
+               " Princes\": the Son of the suit, its Air, the young man after the Father.\n"
+               "- **Why neither picture fits:** Book T's Princes are \"Figures seated in Chariots\". Waite's King sits on a"
+               " throne and his Knight rides a horse."),
+    "Princess": ("- **Waite's [Page](%(page)s), both ways.** Book T says the Princesses \"are the Knaves of the Tarot"
+                 " Pack\", and Waite's Page is the old Knave. Both stand: Book T's Princesses are \"neither riding upon"
+                 " Horses, nor seated upon Thrones, nor borne in Chariots\". Book T also makes her the Earth of the suit"
+                 " and the \"Throne of the Ace\", more than a page."),
+}
 CASE_HEAD = ("*Paul Foster Case, in* An Introduction to the Study of the Tarot *(New York, 1920), Chapter III,"
              " on the letter %s · public domain in the US · "
              "[the whole booklet](https://recursive.eco/play?id=2b99b34f-7c83-411b-9430-2a7376bb8134&pane=continuous)*")
@@ -90,6 +117,11 @@ def build():
         body = waite_text(w) if w else ""
         if body:
             secs[WAITE_KEY] = (WAITE_HEAD % WAITE_CARD.get(meta.get("rank"), "")) +"\n\n" + body
+            pair = PAIR.get(meta.get("rank")) if meta.get("court") else None
+            if pair:
+                suit = meta["suit"].lower()
+                links = {r: RWS_PLAY % (suit, r) for r in ("king", "queen", "knight", "page")}
+                secs[WAITE_KEY] += "\n\n" + PAIR_HEAD + "\n\n" + pair % links
         else:
             missing.append(("waite", n["id"]))
         letter = meta.get("hebrew_translit")

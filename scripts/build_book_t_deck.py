@@ -150,6 +150,9 @@ def rws_section(node):
 # ("‹...›", where the printed page has a glyph or a figure) leave the cards and are listed once, in the
 # deck's description, so a reader and the assistant still know of them.
 HEADER = "*Book T, 1912 · [the original](https://tarot.recursive.eco/pages/book-t.html), public domain*"
+# The 1912 printing's footnote on the court cards' names stands above the first court card's text. It is
+# the printing's note, not the card's (her Dec 8 2026 word), so it leaves the card like Crowley's notes.
+COURT_FOOTNOTE = 'Note that the Kings are now called Knights'
 NOTE_RE = re.compile(r'\s*(\[(?:[A-Z][^\]]*)\](?!\()|‹[^›]*›)')
 
 
@@ -167,6 +170,10 @@ def notes_md(notes):
     for card, kind, n in notes:
         if kind == 'Crowley':
             rows.append('- **%s**: Crowley\'s note, "%s"' % (card, n))
+        elif kind == 'footnote':
+            rows.append('- **%s**: a footnote of the 1912 printing on the court cards\' names, "%s" Which '
+                        'Rider-Waite-Smith card each court card can be paired with, and why, is on each court '
+                        'card, under Waite.' % (card, n))
         else:
             fig = n.split(': ', 1)[1] if ': ' in n else None
             rows.append('- **%s**: the printed page has %s here' % (card, 'a figure, %s,' % fig if fig else 'the %s glyph' % n))
@@ -254,7 +261,8 @@ figures" and turned to a Jungian deck instead (his autobiography, *Expelled from
 - **Court.** Knight, Queen, Prince, Princess. Book T's Knight rides a horse; its Prince drives a
   chariot; its Princess stands.
 
-Every card carries the 1912 text, word for word. Crowley's few notes, and the places where the
+Every card carries the 1912 text, word for word. Crowley's few notes, the printing's footnote on the
+court cards' names, and the places where the
 printed page has a glyph or a figure instead of words, are kept off the cards and listed under
 *Notes on the text* at the end of this description. The
 whole book reads as one page at [Book T (1912)](https://tarot.recursive.eco/pages/book-t.html).
@@ -522,6 +530,11 @@ def build(prev):
         nid = new_id(r)
         text_body, ill = split_ill(body)
         text_body = take_notes(title, text_body, notes)
+        parts_ = re.split(r'\n\s*\n', text_body)
+        foot = [x for x in parts_ if x.strip().startswith(COURT_FOOTNOTE)]
+        if foot:
+            notes.append((title, 'footnote', foot[0].strip()))
+            text_body = '\n\n'.join(x for x in parts_ if x not in foot)
         ill = [take_notes(title, x, notes) for x in ill]
         sections = {'Book T (1912)': HEADER + '\n\n' + text_body}
         if ill:
