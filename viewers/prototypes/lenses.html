@@ -189,7 +189,7 @@ async function load(){
     try{
       const g=await (await fetch(`../../tarot/${d.slug}/grammar.json`)).json();
       for(const it of (g.nodes||[])){
-        const secs=it.sections||{};
+        const secs=Object.assign({},it.sections||{}); delete secs['Every deck'];  // our link back to this page, not a lens
         const md_=it.metadata||{};
         const hasText=Object.values(secs).some(v=>typeof v==='string'&&v.trim());
         if(!hasText && !it.image_url) continue;

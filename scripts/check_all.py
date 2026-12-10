@@ -221,6 +221,12 @@ if r.returncode != 0:
 
 # 9 — card/*.html, tarot-card-meanings.html and sitemap.xml are generated from the Rider-Waite-Smith and
 # Golden Dawn decks (the search-engine pages, Oct 14 2026); a deck edit needs a re-run of the build.
+r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "add_every_deck_links.py"), "--check"],
+                   capture_output=True, text=True, cwd=ROOT)
+print(f"[add_every_deck_links.py] {(r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else '(no output)'}")
+if r.returncode != 0:
+    errors.append("add_every_deck_links.py --check failed:\n" + (r.stdout + r.stderr).strip() + "\nFix: python scripts/add_every_deck_links.py")
+
 r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_card_pages.py"), "--check"],
                    capture_output=True, text=True, cwd=ROOT)
 out = (r.stdout + r.stderr).strip()
