@@ -16,6 +16,7 @@ window.COURSE_PLAY = {
   "jung-reads-the-tarot": "17acdf81-384d-455a-b573-e82ea42926b7",
   "kant-and-the-tarot": "f3ae903c-bbce-4dcd-b773-746edf7c09cd",
   "marsha-linehan-reads-the-tarot": "ba765c72-7f75-40c0-8b80-f37d8fa7fad6",
+  "tarot-according-to-bashar": "fbbbe724-55df-4d7d-9ba9-923fbb611e17",
   "morality-is-an-ecosystem": "13eb2ca4-f001-4dcf-8763-4ee1b16efd00",
   "non-dual-tantra-reads-the-tarot": "2b309dfb-928c-4985-b1ec-5d0346c07512",
   "post-activism-reads-the-tarot": "c6d916ca-8cc1-430b-86b4-0e15c7e5dc15",
