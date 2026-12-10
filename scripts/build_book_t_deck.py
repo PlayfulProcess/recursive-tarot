@@ -527,6 +527,8 @@ def build(prev):
             row = "No. %d of Book T's 78 titles · **%s** · decan: %s" % (no, card, decan)
             category = 'decans'
             kw += [suit, ELEMENT[suit].lower(), decan.lower(), 'decan']
+        if gm.get('minor_key'):
+            md['minor_key'] = gm['minor_key']  # cross-deck key, from the GD deck's pairing
         title = no_the(r['title'])
         md['title'] = r['title'][:1].upper() + r['title'][1:]
         md['archetype'] = gm.get('archetype')

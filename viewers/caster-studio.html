@@ -612,7 +612,7 @@ async function loadBookTLeaves(){
     const tag = m.arcana === 'major' ? [printed, m.key_number != null ? 'Key ' + m.key_number : null].filter(Boolean).join(', ') : printed;
     return { id: n.id, name: tag ? `${n.name} (${tag})` : n.name, image_url: n.image_url || null,
       metadata: { deck: BOOK_T_LABEL, arcana: m.arcana, number: m.number ?? null, suit: m.suit || null,
-                  source_deck: BOOK_T, source_node_id: n.id } };
+                  source_deck: BOOK_T, source_node_id: n.id, card_key: m.trump_key || m.minor_key || null } };
   });
 }
 
@@ -1057,7 +1057,7 @@ function cast(){
   positions.forEach((p, i) => { const c = cards[i], m = c.metadata||{};
     p.card = { name:c.name, deck:(m.deck||deckLabels[m.source_deck]||''), arcana:m.arcana||null, number:(m.number??null),
       reversed: deckHasReversals(m.source_deck) && Math.random() < revProb, image_url:c.image_url||null,
-      source_deck:m.source_deck||null, source_node_id:m.source_node_id||null,
+      source_deck:m.source_deck||null, source_node_id:m.source_node_id||null, card_key:m.card_key||null,
       // The meta card's OWN content (its "Origin" provenance blurb etc.) — carried through so
       // openCardDetail can render it additively alongside the resolved source deck content.
       keywords:c.keywords||null, sections:c.sections||null }; });
@@ -1548,6 +1548,8 @@ async function openCardDetail(p){ const c=p.card; if(!c) return;
     ? `<a class="eco-chip" href="https://recursive.eco/play?id=${uuid}&edit=1${c.source_node_id?'&node='+encodeURIComponent(c.source_node_id):''}" target="_blank" rel="noopener">${_pen} Edit in recursive.eco ↗</a>`
       + `<a class="eco-chip" href="https://recursive.eco/play?id=${uuid}" target="_blank" rel="noopener">${_play} Play in recursive.eco ↗</a>`
     : '';
+  // Dec 9 2026: the same card in every deck, side by side (each deck in its own words).
+  if (c.card_key) $('cdmActions').innerHTML += `<a class="eco-chip" href="prototypes/lenses.html?card=${encodeURIComponent(c.card_key)}" target="_blank" rel="noopener">This card in every deck ↗</a>`;
   modal.style.display='flex'; document.body.style.overflow='hidden';
 
   // The drawn card's OWN content (a meta card's "Origin" provenance blurb, etc.) — rendered

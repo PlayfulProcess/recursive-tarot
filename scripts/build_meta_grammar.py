@@ -387,6 +387,7 @@ def build():
                 cid="card-%s-%d" % (slug.replace("-",""), ord_),
                 slug=slug, label=dk["label"], era=dk["era"], era_sort=dk["era_sort"], ed=dk["ed"],
                 name=name, image_url=it.get("image_url"), src_item_id=it.get("id"),
+                card_key=((it.get("metadata") or {}).get("trump_key") or (it.get("metadata") or {}).get("minor_key")),
                 arcana=arcana, suit=suit, rank=rank, major=major,
                 role=role, trump_number=trump_number, pivot_rank=pivot_rank, pivot_suit=pivot_suit,
                 order=cl.get("order"), function=cl.get("function")))
@@ -419,6 +420,8 @@ def build():
                  "order": c["order"], "function": c["function"],
                  "year": _year(ed["date"]) or _year(c["era"]),
                  "source_deck": c["slug"], "source_node_id": c["src_item_id"],
+                 # the key of the side-by-side page (viewers/prototypes/lenses.html?card=<key>)
+                 "card_key": c.get("card_key"),
                  "editorial": {"date": ed["date"], "maker": ed["maker"],
                                "patron": (None if ed["patron"] == "—" else ed["patron"]),
                                "context": ed["context"], "print": ed["print"], "orientation": ed["orientation"]},
