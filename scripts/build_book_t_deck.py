@@ -49,6 +49,11 @@ ILL = 'If ill dignified'
 RWS = os.path.join(ROOT, 'tarot', 'rider-waite-smith-pictorial-key', 'grammar.json')
 RWS_APP_ID = '48b91a88-13ad-4e7f-934c-ab01d125fc8a'
 RWS_SECTION = 'Rider-Waite-Smith (1909)'
+# Our label on the Correspondences section (Dec 9 2026, her word: say which meanings are ours).
+CORR_HEADER = ("*Our note: the Golden Dawn's attributions (letter, path, sephirah, planet, sign) as the "
+               "Order taught them, gathered and explained in our words. Book T's own 1912 text is the "
+               "section above.*")
+PARA = chr(10) * 2
 OWNED = ('Book T (1912)', ILL, "In Book T's table", 'Correspondences', RWS_SECTION)
 
 
@@ -542,7 +547,7 @@ def build(prev):
         md['print_booklet'] = booklet_meaning(nid, sections)
         sections.update({
             "In Book T's table": row,
-            'Correspondences': with_rule_degrees(g['sections']['Correspondences'], md.get('rules')),
+            'Correspondences': CORR_HEADER + PARA + with_rule_degrees(g['sections']['Correspondences'], md.get('rules')),
             RWS_SECTION: rws_section(rws[gid]),
         })
         item = {'id': nid, 'name': title, 'sort_order': no - 1, 'category': category,
