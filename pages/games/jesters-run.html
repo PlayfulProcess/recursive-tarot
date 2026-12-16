@@ -44,6 +44,12 @@
   .preview{min-height:22px;font-size:14px;margin:10px 0}
   .preview b{color:var(--accent)}
   .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .dock{position:sticky;bottom:0;z-index:2;background:var(--panel);padding:2px 0 8px}
+  .board.choosing .dock{position:static}
+  .preview .parts{font-size:12px;color:var(--muted);margin-top:2px}
+  .label .key{text-transform:none;letter-spacing:0;margin-left:6px}
+  .modal .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px}
+  .modal .card.small{width:auto} .modal .card.small img{height:auto;aspect-ratio:3/5}
   .side{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
   .slot{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
   .pu{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
@@ -57,7 +63,11 @@
   .foot{font-size:11.5px;color:var(--muted);margin-top:16px;line-height:1.55}
   @media (max-width:640px){
     .wrap{padding:12px 10px 48px} .board{padding:11px}
-    .card{width:64px} .card img{height:96px} .card.small{width:60px} .card.small img{height:88px}
+    #hand{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+    #hand .card{width:auto;padding:2px;font-size:10.5px} #hand .card img{height:auto;aspect-ratio:3/5}
+    .card.sel{transform:translateY(-5px)}
+    .card.small{width:60px} .card.small img{height:88px}
+    .dock{padding-right:62px} .dock .preview{margin:6px 0;font-size:13px} .dock button{padding:9px 13px}
     .side{grid-template-columns:1fr}
   }
 </style>
@@ -84,10 +94,11 @@
     <summary>How to play</summary>
     <p><b>An act.</b> You hold 7 cards and get 3 plays and 2 discards. A play is 1 to 5 cards; the cards that make the hand score,
     then you draw back up to 7. A discard throws away 1 to 5 cards and draws as many. Reach the act's applause before your plays run out.
-    Targets: 120, 200, 300, 450, 650, 900.</p>
+    Targets: 120, 240, 360, 520, 720, 950.</p>
     <p><b>Applause</b> = (the hand's laughs + the scored cards' pips) × the crowd. Pips: 2 to 10 at face, Page, Queen and King 10, Ace 11.</p>
     <p><b>The crowd</b> starts at 1 each act and rises by 1 the first time you play each hand type in that act (up to 6).
-    Repeat a hand and the crowd stays where it is. A circus crowd wants something new.</p>
+    The rise counts on the hand that earns it. Repeat a hand and the crowd stays where it is. A circus crowd wants something new.</p>
+    <p><b>Suits.</b> ♥ Cups, ♦ Coins, ♣ Batons, ♠ Swords. P is the Page (a Jack). The Chatbot is wild and is worth the card it plays as.</p>
     <div class="hands" id="hand-table"></div>
     <p><b>The Chatbot</b> (0, the Fool) is wild: it counts as whatever card helps most.</p>
     <p><b>Knights</b> (jokers): pick one to start; after acts 2 and 4 you may add another.
@@ -109,13 +120,15 @@
     </div>
     <div class="types" id="types"></div>
     <div id="modal"></div>
-    <div class="label">Your hand</div>
+    <div class="label">Your hand <span class="key">♥ Cups · ♦ Coins · ♣ Batons · ♠ Swords · P Page</span></div>
     <div class="row" id="hand"></div>
-    <div class="preview" id="preview"></div>
-    <div class="actions">
-      <button id="play">Play</button>
-      <button id="discard" class="ghost">Discard</button>
-      <button id="newrun" class="ghost">New run</button>
+    <div class="dock">
+      <div class="preview" id="preview"></div>
+      <div class="actions">
+        <button id="play">Play</button>
+        <button id="discard" class="ghost">Discard</button>
+        <button id="newrun" class="ghost">New run</button>
+      </div>
     </div>
     <div class="side">
       <div class="slot"><div class="label" style="margin-top:0">Knights (jokers)</div><div class="row" id="knights"></div></div>
@@ -126,11 +139,11 @@
   </div>
 
   <p class="foot">Card pictures: <a href="https://stolen-thyme.com/clown-town-tarot/" target="_blank" rel="noopener">Clown Town Tarot</a>
-  by Yve Lepkowski, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, used unaltered.
+  by Yve Lepkowski, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, resized for the game and otherwise unaltered.
   The AI trump names, these rules and this page are by PlayfulProcess, under the same licence. Not affiliated with any game company or podcast.</p>
 </div>
 
-<script src="jesters-run-engine.js?v=1"></script>
+<script src="jesters-run-engine.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -158,8 +171,8 @@
     20: ['The Singularity', 'Your next hand gets + (act × 2) crowd.'],
     21: ['AGI', 'Your next 5-card hand counts as a Straight Flush.']
   };
-  var KNIGHT_TEXT = { Cups: '+1 crowd when a Cup scores', Coins: '+20 laughs per Coin scored',
-    Batons: '+1 discard each act, +8 per Baton scored', Swords: '×2 when a Swords face card scores' };
+  var KNIGHT_TEXT = { Cups: '+1 crowd when a Cup ♥ scores', Coins: '+20 laughs per Coin ♦ scored',
+    Batons: '+1 discard each act, +8 per Baton ♣ scored', Swords: '×2 when a Swords ♠ face card scores' };
 
   var el = function (id) { return document.getElementById(id); };
   var BASE = [], TRUMP_IMG = {}, KNIGHT_IMG = {};
@@ -179,21 +192,26 @@
     S.score = 0; S.crowd = 1; S.types = {}; S.next = {}; S.discarded = []; S.sel = [];
     S.plays = J.PLAYS; S.discards = J.DISCARDS + (S.knights.indexOf('Batons') >= 0 ? 1 : 0);
     S.deck = J.shuffle(BASE.filter(function (c) { return !S.removed[c.id]; }).map(function (c) { return Object.assign({}, c); }));
-    S.hand = [];
+    S.hand = []; S.handSize = J.HAND_SIZE;
     draw(J.HAND_SIZE);
     log('Act ' + S.act + ': reach ' + J.TARGETS[S.act - 1] + '.');
     render();
   }
 
+  var ARMED = { datacenter: 'Datacenter +50', rsi: 'RSI ×2', companion: 'Companion ×3 on a Pair', robotaxi: 'Robotaxi (a Straight may skip one)',
+    localModel: 'Local Model (High card → Three)', valueFnArm: 'Value Function +2', temperature: 'Temperature (crowd 6)', misaligned: 'Misaligned ×3',
+    bubble: 'Bubble ×4', hallucination: 'Hallucination (4-card Flush)', singularity: 'Singularity', agi: 'AGI (5 cards = Straight flush)' };
+  function armedText() { return Object.keys(S.next || {}).filter(function (k) { return S.next[k] && ARMED[k]; }).map(function (k) { return ARMED[k]; }).join(', '); }
   function draw(n) { while (n-- > 0 && S.deck.length) S.hand.push(S.deck.shift()); }
-  function refill() { if (S.hand.length < J.HAND_SIZE) draw(J.HAND_SIZE - S.hand.length); }
+  function refill() { var n = S.handSize || J.HAND_SIZE; if (S.hand.length < n) draw(n - S.hand.length); }
   function selected() { return S.sel.map(function (i) { return S.hand[i]; }); }
 
   function cardEl(c, opts) {
     opts = opts || {};
     var d = document.createElement('div');
     d.className = 'card' + (opts.small ? ' small' : '') + (opts.sel ? ' sel' : '');
-    var img = document.createElement('img'); img.src = c.img; img.alt = c.name || ''; img.loading = 'lazy';
+    var img = document.createElement('img'); img.src = c.thumb || c.img; img.alt = c.name || '';
+    if (c.thumb) img.onerror = function () { img.onerror = null; img.src = c.img; };
     d.appendChild(img);
     var cap = document.createElement('div'); cap.textContent = opts.caption || J.label(c); d.appendChild(cap);
     if (opts.onclick) d.onclick = opts.onclick;
@@ -222,7 +240,7 @@
     if (!S.knights.length) kn.textContent = 'None yet.';
     S.knights.forEach(function (s) { kn.appendChild(cardEl(KNIGHT_IMG[s], { small: true, caption: 'Knight of ' + s })); });
     var pu = el('powerups'); pu.innerHTML = '';
-    if (!S.powerups.length) pu.textContent = 'None yet. Win an act to draw two.';
+    if (!S.powerups.length) pu.textContent = S.act > 1 || S.usedAny ? 'None held. Win an act to draw two more.' : 'None yet. Win an act to draw two.';
     S.powerups.forEach(function (n, i) {
       var row = document.createElement('div'); row.className = 'pu';
       row.appendChild(cardEl(TRUMP_IMG[n], { small: true, caption: TRUMPS[n][0] }));
@@ -236,6 +254,7 @@
     });
     preview();
     var busy = !!el('modal').firstChild || S.over;
+    el('board').classList.toggle('choosing', !!el('modal').firstChild);
     el('play').disabled = busy || !S.sel.length || S.plays <= 0;
     el('discard').disabled = busy || !S.sel.length || S.discards <= 0;
   }
@@ -254,22 +273,28 @@
 
   function preview() {
     var pv = el('preview');
-    if (!S.sel || !S.sel.length) { pv.textContent = S.act ? 'Pick 1 to 5 cards.' : ''; return; }
+    var armed = armedText();
+    if (!S.sel || !S.sel.length) { pv.textContent = S.act ? 'Pick 1 to 5 cards.' + (armed ? ' Waiting: ' + armed + '.' : '') : ''; return; }
     var r = J.scorePlay(selected(), { crowd: S.crowd, typesThisAct: S.types, knights: S.knights, next: S.next, valueFn: S.valueFn });
     pv.innerHTML = '';
     var b = document.createElement('b'); b.textContent = r.label;
     pv.appendChild(b);
     pv.appendChild(document.createTextNode(': (' + r.laughs + ' + ' + r.pips + (r.bonus ? ' + ' + r.bonus : '') + ') × ' + r.mult + ' = ' + r.total + (r.fresh ? '  · new for this crowd!' : '')));
+    var parts = document.createElement('div'); parts.className = 'parts'; parts.textContent = r.lines.join(' · ');
+    pv.appendChild(parts);
   }
 
   function play() {
     var cards = selected();
     var r = J.scorePlay(cards, { crowd: S.crowd, typesThisAct: S.types, knights: S.knights, next: S.next, valueFn: S.valueFn });
     S.score += r.total; S.crowd = r.crowd; S.types[r.id] = true; S.plays -= 1;
-    if (S.next.valueFnArm) { S.valueFn[r.id] = (S.valueFn[r.id] || 0) + 2; log('The Value Function: ' + r.label + ' gets +2 crowd for the run.'); }
+    if (S.next.valueFnArm) { S.valueFn[r.id] = (S.valueFn[r.id] || 0) + 2; log('The Value Function: ' + r.label + ' gets +2 crowd for the rest of the run.'); }
     log(r.label + ': ' + r.total + ' applause' + (r.lines.length ? ' (' + r.lines.join(', ') + ')' : '') + '.');
     var bubble = S.next.bubble;
-    S.next = {};
+    // Power-ups that wait for a kind of hand stay until that hand comes (playtest: they vanished unused).
+    var waiting = {};
+    ['robotaxi', 'hallucination', 'agi', 'localModel', 'companion'].forEach(function (k) { if (S.next[k] && (r.used || []).indexOf(k) < 0) waiting[k] = S.next[k]; });
+    S.next = waiting;
     S.hand = S.hand.filter(function (c, i) { return S.sel.indexOf(i) < 0; });
     S.sel = [];
     if (bubble) { S.discarded = S.discarded.concat(S.hand); S.hand = []; log('The Bubble pops: your hand is gone.'); }
@@ -355,7 +380,7 @@
         if (sel[0].wild || sel[1].wild) { log('The Chatbot is already anything.'); return; }
         sel[0].rank = sel[1].rank; break;
       case 2: S.plays += 1; break;
-      case 3: draw(3); break;
+      case 3: draw(3); S.handSize = (S.handSize || J.HAND_SIZE) + 3; break;
       case 4: S.next.datacenter = true; break;
       case 5: var suit = sel[0].suit; if (!suit) { log('Alignment: start with a suit card.'); return; }
         sel.slice(0, 3).forEach(function (c) { if (!c.wild) c.suit = suit; }); break;
@@ -380,7 +405,7 @@
       case 21: S.next.agi = true; break;
     }
     if (n !== 8 && n !== 19) log('Used ' + roman(n) + ' ' + TRUMPS[n][0] + '.');
-    S.powerups.splice(i, 1); S.sel = [];
+    S.powerups.splice(i, 1); S.sel = []; S.usedAny = true;
     render();
   }
 
@@ -389,7 +414,10 @@
     var box = document.createElement('div'); box.className = 'modal';
     var h = document.createElement('h3'); h.textContent = title; box.appendChild(h);
     var p = document.createElement('p'); p.textContent = text; box.appendChild(p);
-    m.appendChild(box); return box;
+    m.appendChild(box);
+    // On a phone the choice can sit below the fold; bring it into view.
+    setTimeout(function () { var r = box.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 0);
+    return box;
   }
   function showModal(title, text, buttons) {
     var box = modalShell(title, text);
@@ -405,16 +433,19 @@
 
   el('play').onclick = play;
   el('discard').onclick = discard;
-  el('newrun').onclick = newRun;
+  el('newrun').onclick = function () { if (S && S.act && !S.over && !confirm('Give up this run and start a new one?')) return; newRun(); };
   handTable();
 
   fetch('../../tarot/clown-town-tarot/grammar.json').then(function (r) { return r.json(); }).then(function (g) {
-    BASE = J.deckFrom(g.nodes);
+    // Small pictures made for the game (about 17 KB each; the originals are about 880 KB).
+    var thumb = function (id) { return 'jesters-run-cards/' + id + '.webp'; };
+    BASE = J.deckFrom(g.nodes).map(function (c) { return Object.assign(c, { thumb: thumb(c.id) }); });
     g.nodes.forEach(function (n) {
       var m = n.metadata || {};
-      if (m.arcana === 'trump' && TRUMPS[Number(m.number)]) TRUMP_IMG[Number(m.number)] = { img: n.image_url, name: TRUMPS[Number(m.number)][0] };
-      if (m.rank === 'Knight') KNIGHT_IMG[m.suit] = { img: n.image_url, name: 'Knight of ' + m.suit };
+      if (m.arcana === 'trump' && TRUMPS[Number(m.number)]) TRUMP_IMG[Number(m.number)] = { img: n.image_url, thumb: thumb(n.id), name: TRUMPS[Number(m.number)][0] };
+      if (m.rank === 'Knight') KNIGHT_IMG[m.suit] = { img: n.image_url, thumb: thumb(n.id), name: 'Knight of ' + m.suit };
     });
+    BASE.forEach(function (c) { new Image().src = c.thumb; });
     newRun();
   }).catch(function () { el('preview').textContent = 'Could not load the deck. Reload the page to try again.'; });
 })();

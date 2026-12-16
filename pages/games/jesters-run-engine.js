@@ -26,16 +26,19 @@
     ['flush', 'Flush', 50],
     ['full', 'Full house', 70],
     ['four', 'Four of a kind', 100],
+    ['five', 'Five of a kind', 120],
     ['sflush', 'Straight flush', 150]
   ];
   var HAND_INFO = {};
   HANDS.forEach(function (h, i) { HAND_INFO[h[0]] = { label: h[1], laughs: h[2], order: i }; });
 
-  var TARGETS = [120, 200, 300, 450, 650, 900];
+  // Dec 16 2026 playtest: acts 2-5 were too easy, act 6 the only wall.
+  var TARGETS = [120, 240, 360, 520, 720, 950];
   var HAND_SIZE = 7, PLAYS = 3, DISCARDS = 2, CROWD_MAX = 6;
 
   function pips(card) {
-    if (card.wild) return 0;
+    // The Chatbot is worth the card it stands in for (playtest: it scored 0).
+    if (card.wild) return card.as ? pips({ rank: card.as }) : 0;
     if (card.rank === 1) return 11;
     return card.rank >= 11 ? 10 : card.rank;
   }
@@ -77,6 +80,7 @@
     var cs = counts(cards), groups = Object.keys(cs).map(function (k) { return cs[k]; }).sort(function (a, b) { return b - a; });
     var id = 'high';
     if (straight && flush) id = 'sflush';
+    else if (groups[0] === 5) id = 'five';
     else if (groups[0] === 4) id = 'four';
     else if (groups[0] === 3 && groups[1] === 2) id = 'full';
     else if (flush) id = 'flush';
@@ -103,8 +107,9 @@
       for (var s = 0; s < 4; s++) {
         var stand = { rank: r, suit: SUITS[s], standIn: true };
         var res = evalConcrete(rest.concat([stand]), opts);
-        if (!best || HAND_INFO[res.id].order > HAND_INFO[best.id].order) {
-          best = { id: res.id, scored: res.scored.map(function (c) { return c.standIn ? wild[0] : c; }) };
+        var pv = res.scored.reduce(function (t, c) { return t + pips(c); }, 0);
+        if (!best || HAND_INFO[res.id].order > HAND_INFO[best.id].order || (res.id === best.id && pv > best.pv)) {
+          best = { id: res.id, pv: pv, scored: res.scored.map(function (c) { return c.standIn ? Object.assign({}, wild[0], { as: r }) : c; }) };
         }
       }
     }
@@ -115,9 +120,13 @@
   function scorePlay(cards, state) {
     var next = state.next || {};
     var ev = evaluate(cards, { gap: next.robotaxi ? 1 : 0, anySuit: !!next.hallucination });
-    var id = ev.id;
-    if (next.agi && cards.length === 5) id = 'sflush';
-    if (next.localModel && id === 'high') id = 'three';
+    var plain = evaluate(cards, {});
+    var id = ev.id, used = [];
+    if (next.robotaxi && ev.id !== plain.id && /straight|sflush/.test(ev.id)) used.push('robotaxi');
+    if (next.hallucination && ev.id !== plain.id && /flush/.test(ev.id)) used.push('hallucination');
+    if (next.agi && cards.length === 5) { id = 'sflush'; used.push('agi'); }
+    if (next.localModel && id === 'high') { id = 'three'; used.push('localModel'); }
+    if (next.companion && id === 'pair') used.push('companion');
     var scored = (next.agi && cards.length === 5) ? cards.slice() : ev.scored;
     var lines = [];
     var laughs = HAND_INFO[id].laughs;
@@ -138,8 +147,10 @@
     var fresh = !state.typesThisAct[id];
     if (fresh) crowd = Math.min(CROWD_MAX, crowd + 1);
     var mult = crowd;
+    lines.push('crowd ' + crowd + (fresh ? ', +1 for a new hand type' : ''));
     if (knights.indexOf('Cups') >= 0 && scored.some(function (c) { return c.suit === 'Cups'; })) { mult += 1; lines.push('Knight of Cups +1 crowd'); }
-    if (state.valueFn && state.valueFn[id]) { mult += state.valueFn[id]; lines.push('The Value Function +' + state.valueFn[id] + ' crowd'); }
+    var vf = ((state.valueFn && state.valueFn[id]) || 0) + (next.valueFnArm ? 2 : 0);
+    if (vf) { mult += vf; lines.push('The Value Function +' + vf + ' crowd'); }
     if (next.singularity) { mult += next.singularity; lines.push('The Singularity +' + next.singularity + ' crowd'); }
     if (next.temperature) { mult = Math.max(mult, CROWD_MAX); lines.push('Temperature: the crowd goes wild'); }
     if (next.rsi) { mult *= 2; lines.push('RSI x2'); }
@@ -149,7 +160,7 @@
     if (knights.indexOf('Swords') >= 0 && scored.some(function (c) { return c.suit === 'Swords' && c.rank >= 11; })) { mult *= 2; lines.push('Knight of Swords x2'); }
 
     var total = (laughs + cardPips + bonus) * mult;
-    return { id: id, label: HAND_INFO[id].label, laughs: laughs, pips: cardPips, bonus: bonus, crowd: crowd, mult: mult, total: total, fresh: fresh, scored: scored, lines: lines };
+    return { id: id, label: HAND_INFO[id].label, laughs: laughs, pips: cardPips, bonus: bonus, crowd: crowd, mult: mult, total: total, fresh: fresh, scored: scored, lines: lines, used: used };
   }
 
   // Deck from a grammar: 52 suit cards without the Knights, plus 0 The Fool as the wild Chatbot.
