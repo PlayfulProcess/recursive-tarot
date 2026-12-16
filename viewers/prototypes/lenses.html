@@ -44,7 +44,8 @@
   #deckpanel{position:absolute;right:18px;top:58px;z-index:30;background:var(--panel);border:1px solid var(--line);
     border-radius:12px;box-shadow:0 12px 40px rgba(60,45,20,.4);padding:12px;width:340px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;display:none}
   #deckpanel.open{display:block}
-  #deckpanel .phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  @media (max-width:640px){ #deckpanel{position:fixed;top:12px;left:12px;right:12px;width:auto;max-height:80vh} }
+  #deckpanel .phead{position:sticky;top:-12px;margin:-12px -12px 6px;padding:8px 8px 8px 12px;background:var(--panel);z-index:1;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
   #deckpanel .pclose{background:none;border:0;color:var(--text);font-size:18px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:6px}
   #deckpanel .pclose:hover{background:var(--panel2)}
   #deckpanel .pbtns{display:flex;gap:6px;margin-bottom:8px}
