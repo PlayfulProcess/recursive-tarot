@@ -830,6 +830,10 @@ PlayfulProcess, after the Nov 28 review of all 78 paintings ([the review](../../
 
 **Check:** Re-run once: the first painting showed a woman. The re-run prompt says star where Book T says pentagram (the Arch Fays' fillets and wands, the crest's brow); put pentagram back on the next pass.
 
+**Dec 16 2026 repaint (round 6), her word:** the crest read as a small separate figure floating above the crown. Repainted with the old painting as reference: the winged angelic head rises from a winged crown, the pentagram on its brow; butterfly wings on the fays' fillets ("the same butterfly wings on their feet and fillets"); grey nimbus clouds, the sea and most of the lightning gone. [Painting](https://pub-71ebbc217e6247ecacb85126a6616699.r2.dev/flow-image-gen/1797397046798-3kt5k470euh.png).
+
+> The same painting as the reference, corrected. A bearded winged king sits in a chariot, long hair waving in serpentine whirls, armour scaled with whorls, a drawn sword in one hand and a sickle in the other. His crown is a golden crown with two small feathered wings on its sides. Rising from the top of the crown, carved in gold as part of it like a helmet's crest, is a winged angelic head with small wings; a five-pointed pentagram is set on the angel's brow, on its forehead. Two Arch Fays draw the chariot: lightly dressed winged youths with butterfly wings on their backs, small butterfly wings at their ankles, and a fillet round each head bearing a pentagram and small butterfly wings; each holds a wand topped by a pentagram. Beneath the chariot are soft grey nimbus clouds filling the lower part of the card, over a pale sky.
+
 ### Princess of the Rushing Winds: the Lotus of the Palace of Air (Knave of Swords)
 
 **Book T (1912):**
