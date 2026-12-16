@@ -42,8 +42,12 @@
 
   /* Deck picker panel */
   #deckpanel{position:absolute;right:18px;top:58px;z-index:30;background:var(--panel);border:1px solid var(--line);
-    border-radius:12px;box-shadow:0 12px 40px rgba(60,45,20,.4);padding:12px;width:340px;max-height:70vh;overflow:auto;display:none}
+    border-radius:12px;box-shadow:0 12px 40px rgba(60,45,20,.4);padding:12px;width:340px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;display:none}
   #deckpanel.open{display:block}
+  @media (max-width:640px){ #deckpanel{position:fixed;top:12px;left:12px;right:12px;width:auto;max-height:80vh} }
+  #deckpanel .phead{position:sticky;top:-12px;margin:-12px -12px 6px;padding:8px 8px 8px 12px;background:var(--panel);z-index:1;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #deckpanel .pclose{background:none;border:0;color:var(--text);font-size:18px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:6px}
+  #deckpanel .pclose:hover{background:var(--panel2)}
   #deckpanel .pbtns{display:flex;gap:6px;margin-bottom:8px}
   #deckpanel .pbtns button{flex:1;font-size:11px;padding:5px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);cursor:pointer}
   #deckpanel label{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 2px;cursor:pointer}
@@ -243,9 +247,10 @@ const trumpLabel=k=>TRUMP_LABELS[k]||k;
 // ── deck picker ───────────────────────────────────────────────────────────────
 function renderDeckPanel(){
   const p=document.getElementById('deckpanel');
-  p.innerHTML=`<div class="pbtns"><button data-a="all">All</button><button data-a="none">None</button><button data-a="roots">Pre-1700</button></div>`+
+  p.innerHTML=`<div class="phead"><span>Decks</span><button type="button" class="pclose" aria-label="Close the deck list">✕</button></div><div class="pbtns"><button data-a="all">All</button><button data-a="none">None</button><button data-a="roots">Pre-1700</button></div>`+
     DECKS.map(d=>`<label><input type="checkbox" data-slug="${esc(d.slug)}" ${SELECTED.has(d.slug)?'checked':''}> ${esc(d.label)} <span class="yr">${d.year<9999?d.year:''}</span></label>`).join('');
   p.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{ cb.checked?SELECTED.add(cb.dataset.slug):SELECTED.delete(cb.dataset.slug); afterDeckChange(); });
+  p.querySelector('.pclose').onclick=()=>p.classList.remove('open');
   p.querySelectorAll('.pbtns button').forEach(b=>b.onclick=()=>{
     if(b.dataset.a==='all') SELECTED=new Set(DECKS.map(d=>d.slug));
     else if(b.dataset.a==='none') SELECTED=new Set();
@@ -401,8 +406,16 @@ function viewReader(){
 const VIEWS=[['ribbon','Provenance ribbon',s=>viewRibbon(s)],['synopsis','Synopsis',s=>viewSynopsis(s)],
  ['multiples','Small multiples',s=>viewMultiples(s)],['matrix','Matrix',()=>viewMatrix()],['reader','Reader',()=>viewReader()]];
 let cur='ribbon';
+// Dec 16 2026 (her report: "it is miss electing cards if I change the selection"): every redraw (a deck
+// ticked, another view) used to drop the card and fall back to Death or the first card. The card chosen
+// is kept here and used whenever a redraw names none.
+let curCard=null;
 function render(arg){
-  document.getElementById('main').innerHTML=VIEWS.find(v=>v[0]===cur)[2](arg);
+  if(arg) curCard=arg;
+  const card=(cur==='ribbon'||cur==='synopsis'||cur==='multiples')?curCard:arg;
+  document.getElementById('main').innerHTML=VIEWS.find(v=>v[0]===cur)[2](card);
+  const shown=document.getElementById('syn-sel')||document.getElementById('mul-sel')||document.getElementById('rib-sel');
+  if(shown && !curCard) curCard=shown.value;  // a card the selection hides stays chosen, and comes back with its decks
   const on=(id,ev,fn)=>{const e=document.getElementById(id);if(e)e[ev]=fn;};
   on('syn-sel','onchange',e=>render(e.target.value));
   on('mul-sel','onchange',e=>render(e.target.value));
@@ -426,9 +439,15 @@ function buildTabs(){
   await load();
   buildTabs(); renderDeckPanel();
   const db=document.getElementById('deckbtn'); db.style.display=''; db.textContent=`✦ Decks (${SELECTED.size}/${DECKS.length}) ▾`;
-  db.onclick=()=>document.getElementById('deckpanel').classList.toggle('open');
+  db.onclick=e=>{ e.stopPropagation(); document.getElementById('deckpanel').classList.toggle('open'); };
+  // Dec 16 2026 (her report: "the deck choices do not go away after selecting and clicking elsewhere, no x"):
+  // a tap outside the list, or Escape, closes it; ✕ in its header too.
+  document.addEventListener('click', e=>{ const p=document.getElementById('deckpanel');
+    if(p.classList.contains('open') && e.target.isConnected && !p.contains(e.target) && e.target!==db) p.classList.remove('open'); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.getElementById('deckpanel').classList.remove('open'); });
   // Deep-link: ?card=<trump_key> lands on that card in the Synopsis (the book's "across decks" link)
-  const deep=new URLSearchParams(location.search).get('card');
+  const asked=new URLSearchParams(location.search).get('card');
+  const deep=asked && (cardOptions().includes(asked) ? asked : asked.replace(/^the-/,''));
   if(deep && cardOptions().includes(deep)){ cur='synopsis'; buildTabs(); render(deep); }
   else render();
 })();
