@@ -4,7 +4,7 @@ Where each card image appears in the site chrome. Keep unique within a page, and
 reusing the same image across sibling pages (Home / Play / About) so the library shows its
 range. Regenerate after editing any page's imagery.
 
-**103 images used across 24 pages.** 16 image(s) appear on more than one page:
+**103 images used across 27 pages.** 16 image(s) appear on more than one page:
 
 - `Cary-Yale Tarot deck - Faith.jpg` — pages/play.html, pages/sources.html
 - `Cary-Yale Tarot deck - Judgement.jpg` — index.html, pages/historian.html, pages/play.html, pages/sources.html
