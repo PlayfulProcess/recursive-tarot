@@ -414,7 +414,7 @@ function render(arg){
   const card=(cur==='ribbon'||cur==='synopsis'||cur==='multiples')?curCard:arg;
   document.getElementById('main').innerHTML=VIEWS.find(v=>v[0]===cur)[2](card);
   const shown=document.getElementById('syn-sel')||document.getElementById('mul-sel')||document.getElementById('rib-sel');
-  if(shown) curCard=shown.value;
+  if(shown && !curCard) curCard=shown.value;  // a card the selection hides stays chosen, and comes back with its decks
   const on=(id,ev,fn)=>{const e=document.getElementById(id);if(e)e[ev]=fn;};
   on('syn-sel','onchange',e=>render(e.target.value));
   on('mul-sel','onchange',e=>render(e.target.value));
@@ -442,7 +442,7 @@ function buildTabs(){
   // Dec 16 2026 (her report: "the deck choices do not go away after selecting and clicking elsewhere, no x"):
   // a tap outside the list, or Escape, closes it; ✕ in its header too.
   document.addEventListener('click', e=>{ const p=document.getElementById('deckpanel');
-    if(p.classList.contains('open') && !p.contains(e.target) && e.target!==db) p.classList.remove('open'); });
+    if(p.classList.contains('open') && e.target.isConnected && !p.contains(e.target) && e.target!==db) p.classList.remove('open'); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.getElementById('deckpanel').classList.remove('open'); });
   // Deep-link: ?card=<trump_key> lands on that card in the Synopsis (the book's "across decks" link)
   const asked=new URLSearchParams(location.search).get('card');
