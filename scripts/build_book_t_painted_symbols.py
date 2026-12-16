@@ -153,6 +153,36 @@ def cartouche(cx, cy, w, h, fill):
                f(cx - w / 2 + 5), f(cy - h / 2 + 5), f(w - 10), f(h - 10), f((h - 10) / 2), GOLD))
 
 
+# The court cards' place on the Tree of Life (Golden Dawn): the Knight in Chokmah, the Queen in Binah,
+# the Prince in Tiphareth, the Princess in Malkuth. Shown in the centre of the top band in place of the
+# "X of Y" elements, which the corners already give (the rank's letter of the Name, the suit's element).
+# Asked Dec 16 2026: "Could we cleanup court cards so symbol of element does not repeat?"
+COURT_SEPHIRAH = {'Knight': 'Chokmah', 'Queen': 'Binah', 'Prince': 'Tiphareth', 'Princess': 'Malkuth'}
+TREE = {'Kether': (0, 0), 'Chokmah': (1, 1), 'Binah': (-1, 1), 'Chesed': (1, 2.7), 'Geburah': (-1, 2.7),
+        'Tiphareth': (0, 3.6), 'Netzach': (1, 4.9), 'Hod': (-1, 4.9), 'Yesod': (0, 5.8), 'Malkuth': (0, 7.2)}
+TREE_PATHS = [('Kether', 'Chokmah'), ('Kether', 'Binah'), ('Kether', 'Tiphareth'), ('Chokmah', 'Binah'),
+              ('Chokmah', 'Tiphareth'), ('Chokmah', 'Chesed'), ('Binah', 'Tiphareth'), ('Binah', 'Geburah'),
+              ('Chesed', 'Geburah'), ('Chesed', 'Tiphareth'), ('Chesed', 'Netzach'), ('Geburah', 'Tiphareth'),
+              ('Geburah', 'Hod'), ('Tiphareth', 'Netzach'), ('Tiphareth', 'Yesod'), ('Tiphareth', 'Hod'),
+              ('Netzach', 'Hod'), ('Netzach', 'Yesod'), ('Netzach', 'Malkuth'), ('Hod', 'Yesod'),
+              ('Hod', 'Malkuth'), ('Yesod', 'Malkuth')]
+
+
+def mini_tree(cx, cy, height, lit):
+    """A small Tree of Life centred on (cx, cy), with the sephirah `lit` filled in gold."""
+    sy = height / 7.2
+    sx = sy * 1.35
+    pt = lambda n: (cx + TREE[n][0] * sx, cy - height / 2 + TREE[n][1] * sy)
+    lines = ''.join('<line x1="%s" y1="%s" x2="%s" y2="%s"/>' % (f(pt(a)[0]), f(pt(a)[1]), f(pt(b)[0]), f(pt(b)[1]))
+                    for a, b in TREE_PATHS)
+    dots = ''.join('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%s" stroke-width="%s"/>'
+                   % (f(pt(n)[0]), f(pt(n)[1]), f(sy * (0.62 if n == lit else 0.4)),
+                      GOLD_LIGHT if n == lit else 'none', GOLD_LIGHT, '1.2' if n != lit else '0')
+                   for n in TREE)
+    return ('<g filter="url(#sh)"><g stroke="%s" stroke-width="1" opacity=".55">%s</g>%s</g>'
+            % (GOLD, lines, dots))
+
+
 def rule(y, x0, x1):
     """A gold rule with a small diamond at each end."""
     d = lambda x: ('<path d="M%s %s l5 -5 l5 5 l-5 5 Z" fill="%s"/>' % (f(x - 5), f(y), GOLD))
@@ -347,11 +377,11 @@ def symbols(node, top_fill, bot_fill):
         sub = '%s · the Root · %s' % (m['card_name_1912'], m['sephirah'])
         desc.append('The root of %s: its element above, its letter of the Name below.' % el)
     else:  # courts
-        sub_el, of_el = [x.strip() for x in m['element_in_element'].split(' of ')]
-        out.append(cartouche(CX, TOP_Y, 168, 80, top_fill))
-        out.append(g_glyph(sub_el, CX - 46, TOP_Y, 42))
-        out.append(text(CX, TOP_Y + 7, 'of', 18, GOLD_LIGHT, True))
-        out.append(g_glyph(of_el, CX + 46, TOP_Y, 42))
+        seph = COURT_SEPHIRAH[m['rank']]
+        out.append(cartouche(CX, TOP_Y, 196, 80, top_fill))
+        out.append(mini_tree(CX - 56, TOP_Y - 1, 50, seph))
+        out.append(text(CX + 22, TOP_Y + 7, seph, 19, GOLD_LIGHT, True))
+        desc.append('Above, the court\'s place on the Tree of Life, %s; the corners give its letter of the Name and its suit\'s element.' % seph)
         rm = re.match(r'\s*(\d+)\D+?([A-Z][a-z]+)\s*\W+\s*(\d+)\D+?([A-Z][a-z]+)', m.get('rules', ''))
         if rm:
             _, s1, _, s2 = rm.groups()
@@ -374,7 +404,7 @@ def symbols(node, top_fill, bot_fill):
                           GOLD_LIGHT, f(CX - 16), f(SIGN_Y + 16), GOLD_LIGHT))
             out.append(text(CX + 46, SIGN_Y + 6, 'the Pole', 15, GOLD_LIGHT, True, 'start'))
             desc.append('%s; rules %s.' % (m['element_in_element'], m['rules']))
-        sub = '%s · %s' % (m['card_name_1912'], m['element_in_element'])
+        sub = '%s · %s · %s' % (m['card_name_1912'], m['element_in_element'], seph)
     return out, sub, desc
 
 
