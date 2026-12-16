@@ -108,9 +108,21 @@ def inline_md(s):
     return s
 
 
+INFO_NOTE = re.compile(r"^>\s*\[!(?:info|note)\][ \t]*\n?", re.I)
+
+
 def md_paras(text):
     blocks = [b.strip() for b in re.split(r"\n\s*\n", text or "") if b.strip()]
-    return "".join(f"<p>{inline_md(b).replace(chr(10), '<br>')}</p>" for b in blocks)
+    out = []
+    for b in blocks:
+        # Dec 16 2026: "> [!info]" is a note folded behind an info icon, as recursive.eco draws it.
+        if INFO_NOTE.match(b):
+            body = re.sub(r"^>\s?", "", INFO_NOTE.sub("", b), flags=re.M)
+            out.append(f'<details class="info-note"><summary aria-label="About this section">ⓘ</summary>'
+                       f'<p>{inline_md(body).replace(chr(10), " ")}</p></details>')
+        else:
+            out.append(f"<p>{inline_md(b).replace(chr(10), '<br>')}</p>")
+    return "".join(out)
 
 
 def clip(s, n):
@@ -594,7 +606,7 @@ table.dt th,table.dt td{border-bottom:1px solid var(--line);padding:6px 8px;text
 table.dt th{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600}
 table.dt tr.sign td{background:var(--surface);font-family:var(--serif-display);font-weight:600}
 .grid .off{display:flex;align-items:center;justify-content:center;aspect-ratio:3/5;background:var(--chip);border:1px dashed var(--line);border-radius:3px;margin-bottom:4px;font-size:11px;color:var(--muted);padding:6px;text-align:center}
-.prose h2{font-size:19px}.prose ul{margin:8px 0 8px 20px;padding:0}.prose blockquote{margin:10px 0;padding-left:12px;border-left:3px solid var(--line)}
+.prose h2{font-size:19px}.prose ul{margin:8px 0 8px 20px;padding:0}.prose blockquote{margin:10px 0;padding-left:12px;border-left:3px solid var(--line)}.info-note{margin:6px 0}.info-note summary{cursor:pointer;list-style:none;display:inline-block;color:var(--accent,#7c3aed);font-size:15px}.info-note summary::-webkit-details-marker{display:none}.info-note p{font-size:14px;opacity:.85;margin:4px 0}
 ol.positions{font-family:var(--serif-body);font-size:16px}
 """
 

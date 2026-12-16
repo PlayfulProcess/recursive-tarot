@@ -22,8 +22,11 @@ SKIP = {'anecdotes-tarot', 'clown-town-tarot', 'arlecchinos-augmented-arcana', '
 
 
 def text(key):
-    return ('[This card in every deck, side by side →](%s%s)\n\n'
-            '*Each deck speaks in its own words there; where the words are ours, the card says so.*'
+    # Dec 16 2026 (her word: "try to be more synthetic and hide things under same info icon"):
+    # one link; the explanation folds behind recursive.eco's info icon ("> [!info]").
+    return ('[This card in every deck →](%s%s)\n\n'
+            '> [!info]\n'
+            '> Each deck speaks in its own words there; where the words are ours, the card says so.'
             % (PAGE, key))
 
 

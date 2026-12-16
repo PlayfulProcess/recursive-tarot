@@ -17,7 +17,14 @@
     var t = esc(s);
     t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-    return t.split(/\n\s*\n/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
+    // Dec 16 2026: "> [!info]" (escaped "&gt; [!info]") is a note folded behind an info icon.
+    return t.split(/\n\s*\n/).map(function (p) {
+      if (/^&gt;\s*\[!(info|note)\]/i.test(p)) {
+        var body = p.replace(/^&gt;\s*\[!(info|note)\][ \t]*\n?/i, '').replace(/^&gt;\s?/gm, '').replace(/\n/g, ' ');
+        return '<details class="info-note"><summary aria-label="About this section" style="cursor:pointer;list-style:none">\u24d8</summary><p style="opacity:.85">' + body + '</p></details>';
+      }
+      return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
+    }).join('');
   }
   function localSrc(u) { return String(u || '').replace(/^https:\/\/tarot\.recursive\.eco\//, ROOT); }
   function asciiSlug(s, words) {
