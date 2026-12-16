@@ -50,9 +50,21 @@ RWS = os.path.join(ROOT, 'tarot', 'rider-waite-smith-pictorial-key', 'grammar.js
 RWS_APP_ID = '48b91a88-13ad-4e7f-934c-ab01d125fc8a'
 RWS_SECTION = 'Rider-Waite-Smith (1909)'
 # Our label on the Correspondences section (Dec 9 2026, her word: say which meanings are ours).
-CORR_HEADER = ("*Our note: the Golden Dawn's attributions (letter, path, sephirah, planet, sign) as the "
-               "Order taught them, gathered and explained in our words. Book T's own 1912 text is the "
-               "section above.*")
+# Dec 16 2026 (her word: "a metadata hidden under an information icon ... so it does not crowd
+# too much the content"): the label and the attribution asides fold behind recursive.eco's info
+# icon ("> [!info]", recursive-eco lib/grammar/info-notes.ts).
+CORR_HEADER = ("> [!info]\n> Our note: the Golden Dawn's attributions (letter, path, sephirah, planet, sign) "
+               "as the Order taught them, gathered and explained in our words. Book T's own 1912 text is "
+               "the section above.")
+
+
+def fold_asides(text):
+    """A paragraph that is all one italic aside in parentheses becomes an info note."""
+    out = []
+    for para in text.split('\n\n'):
+        m = re.fullmatch(r'\*\((.+)\)\*', para.strip(), re.S)
+        out.append('> [!info]\n> ' + m.group(1).replace('\n', '\n> ') if m else para)
+    return '\n\n'.join(out)
 PARA = chr(10) * 2
 OWNED = ('Book T (1912)', ILL, "In Book T's table", 'Correspondences', RWS_SECTION)
 
@@ -549,7 +561,7 @@ def build(prev):
         md['print_booklet'] = booklet_meaning(nid, sections)
         sections.update({
             "In Book T's table": row,
-            'Correspondences': CORR_HEADER + PARA + with_rule_degrees(g['sections']['Correspondences'], md.get('rules')),
+            'Correspondences': CORR_HEADER + PARA + fold_asides(with_rule_degrees(g['sections']['Correspondences'], md.get('rules'))),
             RWS_SECTION: rws_section(rws[gid]),
         })
         item = {'id': nid, 'name': title, 'sort_order': no - 1, 'category': category,
