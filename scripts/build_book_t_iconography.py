@@ -91,9 +91,11 @@ def glyph(name, cx, cy, size, color):
         _cache[key] = (sw, ''.join(line.strip() for line in m.group(2).splitlines()))
     sw, body = _cache[key]
     k = size / 100.0
-    return ('<g transform="translate(%s %s) scale(%s)" style="color:%s" fill="none" stroke="currentColor" '
+    # The colour is written in, not left to currentColor: the print's image renderer ignored the
+    # style and drew the glyphs blue on Game Crafter (Dec 17 2026).
+    return ('<g transform="translate(%s %s) scale(%s)" color="%s" fill="none" stroke="%s" '
             'stroke-width="%s" stroke-linecap="round" stroke-linejoin="round" data-glyph="%s">%s</g>'
-            % (f(cx - size / 2), f(cy - size / 2), f(k), color, sw, key, body))
+            % (f(cx - size / 2), f(cy - size / 2), f(k), color, color, sw, key, body.replace('currentColor', color)))
 
 
 def f(x):
