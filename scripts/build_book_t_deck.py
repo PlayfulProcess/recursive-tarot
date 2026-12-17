@@ -226,11 +226,12 @@ DOTS_MD = {ph: IB.site_note(k) for k, ph in BP.PLACEHOLDER.items()}
 
 DESCRIPTION = """# Book T — the Golden Dawn's 78 cards
 
+**[Order a printed copy on The Game Crafter](https://www.thegamecrafter.com/games/book-t:-the-golden-dawn-s-78-cards1)**: 78 cards, a tuck box and a 40-page booklet, at cost ($36.71, no markup).
+
 **What this is:** the 78 tarot cards as the Golden Dawn's Book T (about 1888) describes them, each card in Book T's own words. **The pictures are new:** painted in October 2026 with an AI image model, each from Book T's words for that card, not from any old deck.
 
 **Printed, and made on recursive.eco.** A printed copy of this deck (the 78 cards, a card of rules
-and credits, and a booklet of Book T's meanings) is being published on The Game Crafter; it can be
-bought there from December 2026. The deck was made on [recursive.eco](https://recursive.eco), a
+and credits, and a booklet of Book T's meanings) is on The Game Crafter, sold at cost. The deck was made on [recursive.eco](https://recursive.eco), a
 free place to make and use decks of cards, tarot first. There you can play a deck card by card and
 draw a reading; lay out a spread, or make your own; make your own deck; share a deck or a reading
 session, and work on a deck with other people; and send a deck you made to The Game Crafter to
