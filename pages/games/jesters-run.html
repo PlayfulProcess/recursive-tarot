@@ -39,6 +39,9 @@
   .card{width:92px;border:2px solid transparent;border-radius:8px;background:var(--panel2);padding:3px;cursor:pointer;text-align:center;font-size:11px;color:var(--muted);transition:transform .12s}
   .card img{width:100%;height:136px;object-fit:contain;display:block;border-radius:5px;background:var(--panel2)}
   .card.sel{border-color:var(--accent);transform:translateY(-8px)}
+  .card.hint{box-shadow:0 0 0 2px #e0b84a inset}
+  .goalline{margin:10px 0 2px;padding:8px 10px;border-radius:8px;background:var(--panel2);font-size:14px}
+  .goalline b{color:var(--accent)} .goalline .tip{display:block;font-size:12px;color:var(--muted);margin-top:2px}
   .card.scored{border-color:var(--good,#4caf50)}
   .card.small{width:74px} .card.small img{height:108px}
   .preview{min-height:22px;font-size:14px;margin:10px 0}
@@ -94,7 +97,7 @@
     <summary>How to play</summary>
     <p><b>An act.</b> You hold 7 cards and get 3 plays and 2 discards. A play is 1 to 5 cards; the cards that make the hand score,
     then you draw back up to 7. A discard throws away 1 to 5 cards and draws as many. Reach the act's applause before your plays run out.
-    Targets: 120, 240, 360, 520, 720, 950.</p>
+    Targets: 80, 240, 360, 520, 720, 950.</p>
     <p><b>Applause</b> = (the hand's laughs + the scored cards' pips) × the crowd. Pips: 2 to 10 at face, Page, Queen and King 10, Ace 11.</p>
     <p><b>The crowd</b> starts at 1 each act and rises by 1 the first time you play each hand type in that act (up to 6).
     The rise counts on the hand that earns it. Repeat a hand and the crowd stays where it is. A circus crowd wants something new.</p>
@@ -120,6 +123,7 @@
     </div>
     <div class="types" id="types"></div>
     <div id="modal"></div>
+    <div class="goalline" id="goal"></div>
     <div class="label">Your hand <span class="key">♥ Cups · ♦ Coins · ♣ Batons · ♠ Swords · P Page</span></div>
     <div class="row" id="hand"></div>
     <div class="dock">
@@ -127,6 +131,7 @@
       <div class="actions">
         <button id="play">Play</button>
         <button id="discard" class="ghost">Discard</button>
+        <button id="suggest" class="ghost" title="Pick the best hand you hold">Suggest</button>
         <button id="newrun" class="ghost">New run</button>
       </div>
     </div>
@@ -143,7 +148,7 @@
   The AI trump names, these rules and this page are by PlayfulProcess, under the same licence. Not affiliated with any game company or podcast.</p>
 </div>
 
-<script src="jesters-run-engine.js?v=4"></script>
+<script src="jesters-run-engine.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -232,9 +237,25 @@
       var s = document.createElement('span'); s.className = 'type' + (S.types && S.types[h[0]] ? ' done' : '');
       s.textContent = h[1]; ty.appendChild(s);
     });
+    var best = S.act && !S.over && S.hand && S.hand.length ? J.bestPlay(S.hand, stateNow()) : null;
+    var goal = el('goal');
+    if (!S.act || S.over) goal.textContent = '';
+    else {
+      goal.innerHTML = '';
+      var need = target - S.score;
+      goal.appendChild(document.createTextNode('Beat the crowd: reach '));
+      var t = document.createElement('b'); t.textContent = target + ' applause'; goal.appendChild(t);
+      goal.appendChild(document.createTextNode(' with ' + S.plays + (S.plays === 1 ? ' play' : ' plays') + ' left. You have ' + S.score + (need > 0 ? ', ' + need + ' to go.' : '.')));
+      var tip = document.createElement('span'); tip.className = 'tip';
+      tip.textContent = (best ? 'Your best hand now: ' + best.label + ' for ' + best.total + ' (outlined). ' : '')
+        + (S.discards > 0 ? 'Discard swaps cards you don\u2019t want for new ones (' + S.discards + ' left).' : '');
+      goal.appendChild(tip);
+    }
     var hand = el('hand'); hand.innerHTML = '';
     (S.hand || []).forEach(function (c, i) {
-      hand.appendChild(cardEl(c, { sel: S.sel.indexOf(i) >= 0, onclick: function () { toggle(i); } }));
+      var d = cardEl(c, { sel: S.sel.indexOf(i) >= 0, onclick: function () { toggle(i); } });
+      if (best && best.idx.indexOf(i) >= 0) d.classList.add('hint');
+      hand.appendChild(d);
     });
     var kn = el('knights'); kn.innerHTML = '';
     if (!S.knights.length) kn.textContent = 'None yet.';
@@ -257,6 +278,7 @@
     el('board').classList.toggle('choosing', !!el('modal').firstChild);
     el('play').disabled = busy || !S.sel.length || S.plays <= 0;
     el('discard').disabled = busy || !S.sel.length || S.discards <= 0;
+    el('suggest').disabled = busy || !S.act;
   }
 
   function roman(n) {
@@ -283,6 +305,9 @@
     var parts = document.createElement('div'); parts.className = 'parts'; parts.textContent = r.lines.join(' · ');
     pv.appendChild(parts);
   }
+
+  function stateNow() { return { crowd: S.crowd, typesThisAct: S.types, knights: S.knights, next: S.next, valueFn: S.valueFn }; }
+  function suggest() { var b = J.bestPlay(S.hand, stateNow()); if (b) { S.sel = b.idx.slice(); render(); } }
 
   function play() {
     var cards = selected();
@@ -323,7 +348,9 @@
     if (S.plays <= 0) {
       S.over = true;
       log('Out of plays at ' + S.score + ' of ' + target + '.');
-      showModal('The run is over', 'Act ' + S.act + ': ' + S.score + ' of ' + target + ' applause. Try another Knight, or change the rules.', [['New run', newRun]]);
+      var b = J.bestPlay(S.hand, stateNow());
+      var more = b ? ' One more play would have scored up to ' + b.total + ' (' + b.label + ')' + (S.score + b.total >= target ? ', enough to win.' : '.') : '';
+      showModal('The run is over', 'Act ' + S.act + ': ' + S.score + ' of ' + target + ' applause.' + more + ' Use your discards to fish for a better hand, or try another Knight.', [['New run', newRun]]);
       return;
     }
     render();
@@ -433,6 +460,7 @@
 
   el('play').onclick = play;
   el('discard').onclick = discard;
+  el('suggest').onclick = suggest;
   el('newrun').onclick = function () { if (S && S.act && !S.over && !confirm('Give up this run and start a new one?')) return; newRun(); };
   handTable();
 

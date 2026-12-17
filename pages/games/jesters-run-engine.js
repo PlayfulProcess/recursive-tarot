@@ -33,7 +33,7 @@
   HANDS.forEach(function (h, i) { HAND_INFO[h[0]] = { label: h[1], laughs: h[2], order: i }; });
 
   // Dec 16 2026 playtest: acts 2-5 were too easy, act 6 the only wall.
-  var TARGETS = [120, 240, 360, 520, 720, 950];
+  var TARGETS = [80, 240, 360, 520, 720, 950]; // act 1 gentler (Dec 16 2026): first runs were lost on act 1
   var HAND_SIZE = 7, PLAYS = 3, DISCARDS = 2, CROWD_MAX = 6;
 
   function pips(card) {
@@ -163,6 +163,19 @@
     return { id: id, label: HAND_INFO[id].label, laughs: laughs, pips: cardPips, bonus: bonus, crowd: crowd, mult: mult, total: total, fresh: fresh, scored: scored, lines: lines, used: used };
   }
 
+  // The best play in a hand: every choice of 1 to 5 cards, scored as it would score now (Dec 16 2026, for the hint).
+  function bestPlay(hand, state) {
+    var best = null, n = hand.length;
+    for (var mask = 1; mask < (1 << n); mask++) {
+      var idx = [];
+      for (var i = 0; i < n; i++) if (mask & (1 << i)) idx.push(i);
+      if (idx.length > 5) continue;
+      var r = scorePlay(idx.map(function (k) { return hand[k]; }), state);
+      if (!best || r.total > best.total || (r.total === best.total && idx.length < best.idx.length)) best = { idx: idx, total: r.total, label: r.label };
+    }
+    return best;
+  }
+
   // Deck from a grammar: 52 suit cards without the Knights, plus 0 The Fool as the wild Chatbot.
   function deckFrom(nodes) {
     var deck = [];
@@ -185,7 +198,7 @@
 
   var api = { SUITS: SUITS, SUIT_SIGN: SUIT_SIGN, HANDS: HANDS, HAND_INFO: HAND_INFO, TARGETS: TARGETS, HAND_SIZE: HAND_SIZE,
     PLAYS: PLAYS, DISCARDS: DISCARDS, CROWD_MAX: CROWD_MAX, pips: pips, label: label, evaluate: evaluate,
-    scorePlay: scorePlay, deckFrom: deckFrom, shuffle: shuffle };
+    scorePlay: scorePlay, bestPlay: bestPlay, deckFrom: deckFrom, shuffle: shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.JestersRun = api;
 })(this);
