@@ -102,6 +102,12 @@ def esc(s):
 def inline_md(s):
     """The little Markdown the grammars use: [text](url), **bold**, *italic*. Input is escaped first."""
     s = esc(s)
+    # A picture inside a link, [![alt](picture)](link), and a bare picture, ![alt](picture),
+    # become a text link named by the alt text (Dec 17 2026: every Book T page showed the
+    # Rider-Waite-Smith card as raw Markdown). Text, not <img>: the full-size R2 originals
+    # are ~1.2 MB and pictures on these pages follow the image ledger (see the top of this file).
+    s = re.sub(r"\[!\[([^\]]*)\]\([^)\s]+\)\]\(([^)\s]+)\)", lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', s)
+    s = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', s)
     s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     s = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", s)
