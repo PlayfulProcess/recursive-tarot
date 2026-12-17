@@ -1,9 +1,39 @@
 # The recursive.eco Tarot Collection
 
-A public-domain, scholarship-grounded set of **tarot grammars** — structured JSON
-datasets, one per historical deck — plus a **genealogical meta-grammar** that maps how
-the decks descend from one another. Built from **public-domain** sources (Wikimedia
-Commons, the BnF/Gallica, etc.).
+An open, scholarship-grounded set of **tarot grammars**: structured JSON datasets, one per
+deck, plus a **genealogical meta-grammar** that maps how the decks descend from one another.
+The historical decks come from **public-domain** sources (Wikimedia Commons, museum
+open-access scans). A few contemporary decks sit beside them under their artists' open
+licences, credited on every card.
+
+It is the site [tarot.recursive.eco](https://tarot.recursive.eco) and the tarot library of
+[recursive.eco](https://recursive.eco).
+
+**Where things stand (Dec 17 2026)**
+
+- **43 decks and reference grammars** in [`tarot/_collection.json`](tarot/_collection.json):
+  the historical decks from the Visconti-Sforza (c. 1451) to the Rider-Waite-Smith (1909), the
+  Golden Dawn's Book T, the card games before tarot (Ma Diao, Mamluk, Ganjifa), a few
+  contemporary decks, and the reference grammars (the Tree of Tarot, people, books, image sources).
+- **27 courses**, each a grammar (`tarot/*-course/`), read in recursive.eco Play.
+- **Book T painted.** All 78 cards of the Golden Dawn's Book T, each painted with an AI image
+  model from Book T's own words, framed with its symbols, one page per card at
+  [tarot.recursive.eco/book-t](https://tarot.recursive.eco/book-t/).
+- **Every deck side by side.** The same card across all the decks, in
+  [one viewer](https://tarot.recursive.eco/viewers/prototypes/lenses.html) (grammar `all-decks-many-lenses`).
+- **Games you can play in the browser:** Trionfi, Tarocchino, Ma Diao, and
+  [The Jester's Run](https://tarot.recursive.eco/pages/games/jesters-run.html), a solo poker
+  game with a tarot deck (the Knights are jokers, the trumps one-use power-ups).
+- **Printed decks, sold at cost** on The Game Crafter, with no markup:
+  [Book T: The Golden Dawn's 78 Cards](https://www.thegamecrafter.com/games/book-t:-the-golden-dawn-s-78-cards1)
+  and [AI Arcana over Clown Town](https://www.thegamecrafter.com/games/ai-arcana-over-clown-town:-a-tarot-you-can-play)
+  (AI trumps over Yve Lepkowski's Clown Town Tarot). See [pages/shop.html](pages/shop.html).
+- **Synced with recursive.eco both ways.** A push here updates the app, merging field by field
+  with edits made there. An edit made in the app to a deck from this repo comes back here as a
+  draft pull request.
+- **Ask an AI to do it.** Connect Claude or another assistant to recursive.eco's MCP server,
+  `https://recursive.eco/api/mcp` ([how to connect](https://recursive.eco/api/mcp/docs)), to
+  read, copy, edit or print any deck here.
 
 **Licensing** (mirrors [Recursive-astrology](https://github.com/PlayfulProcess/Recursive-astrology)):
 
@@ -40,6 +70,10 @@ The idea behind [recursive.eco](https://recursive.eco) is a hypothesis, not a cl
 need to learn together how to create the conditions for recursive eco-improvement, rather than
 race toward recursive self-improvement.
 
+I have built this alone for a year and a half. If any of it is useful to you, the most
+helpful thing is a second pair of hands: a correction, a deck, a course, a better rule for The
+Jester's Run. Small pull requests are welcome.
+
 If your work appears here and you'd like it featured differently, removed, or given a shelf of
 your own, please write to pp@playfulprocess.com.
 
@@ -56,8 +90,14 @@ your own, please write to pp@playfulprocess.com.
   a later (post-1780s) overlay, not the deck's origin.
 
 ### Accuracy principles we try to hold
-- **Public domain only.** No copyrighted decks reproduced (e.g. **Thoth, 1944** is
-  referenced, never copied).
+- **Historical decks: public domain, from scans we may reuse.** No copyrighted deck is
+  reproduced (**Thoth, 1944** is referenced, never copied). A scan can carry its holder's
+  terms even when the old art is public domain; [docs/rights/](docs/rights/RIGHTS-AUDIT-2026-10-04.md)
+  says what each image is.
+- **Contemporary decks only under their artists' open licence**, credited on the deck and the
+  card: Clown Town Tarot by Yve Lepkowski (CC BY-SA 4.0), and the decks PlayfulProcess made.
+- **AI-made pictures are labelled as AI-made.** Book T's paintings say so on the deck, the
+  card pages and the printed box.
 - **No forced equivalences.** Etteilla renumbered Death to 17; the Golden Dawn swapped
   Strength↔Justice; Minchiate's zodiac/element cards have *no* standard equivalent; Sola
   Busca's classical figures only *loosely* map. We mark these honestly rather than
@@ -69,10 +109,25 @@ your own, please write to pp@playfulprocess.com.
 
 ---
 
-## The decks (built so far)
+## The decks
 
-| Grammar | Deck | Cards | Tradition / order |
-|---|---|---|---|
+The full, current list is [`tarot/_collection.json`](tarot/_collection.json); the site shows
+it as the [library](https://tarot.recursive.eco/viewers/cards.html). By branch:
+
+| Branch | Decks (`tarot/<slug>`) |
+|---|---|
+| Before tarot | Ma Diao, Mamluk, Ganjifa |
+| Roots (Milan, Ferrara) | Visconti-Sforza, Cary-Yale Visconti, d'Este, the Cary Sheet, the Rosenwald Sheet |
+| A-order (Bologna, Florence) | Minchiate, Tarocchino di Bologna, Tarocco Siciliano |
+| B-order (Ferrara) | "Charles VI" |
+| C-order and Marseille | Tarocco Piemontese, Tarot de Marseille (Conver), Tarot de Besançon, Jacques Viéville, Tarot de Paris, Jean Noblet, Belgian (Vandenborre) |
+| Sui generis | Mantegna Tarocchi (not a tarot, and the deck says why), Sola Busca |
+| Occult | Court de Gébelin, Etteilla I–III, Oswald Wirth, Papus, the Golden Dawn's Book T (`book-t`, painted), Golden Dawn with Rider-Waite-Smith imagery, Rider-Waite-Smith (Waite's *Pictorial Key*) |
+| Other traditions | Petit Lenormand |
+| Contemporary and community | Clown Town (Yve Lepkowski), Arlecchino's Augmented Arcana, Tarocchino Arlecchino, The Ontoject, 36 Tattvas, Anecdotes, Christmas: The Rebirth, Bus Passengers |
+| Reference | The Tree of Tarot (genealogy), People & Institutions, Books Behind the Tarot, Image Sources |
+
+---|---|---|---|
 | `tarot/visconti-sforza-tarot` | Visconti-Sforza | 85 | oldest near-complete (Milan, c.1451) |
 | `tarot/cary-yale-visconti-tarot` | Cary-Yale (Visconti di Modrone) | 73 | six courts + theological virtues (c.1442) |
 | `tarot/charles-vi-tarot` | "Charles VI" (Gringonneur) | 18 | Ferrarese / B-order (c.1450–80) |
@@ -123,8 +178,17 @@ meta-grammar uses the platform's *reference-item* structure (see `GRAMMAR_FORMAT
   `tarot/<slug>/grammar.json`; the collection index is `tarot/_collection.json`.
 - **Layout:** decks live under `tarot/`, grouped into genealogical branches
   (roots · A/B/C-order · occult · sui-generis · `_meta`) by `_collection.json`.
-- **Images:** public-domain, hot-linked from Wikimedia Commons via stable
-  `Special:FilePath` URLs (filenames pulled from the Commons API, not guessed).
+- **Images:** the historical decks hot-link public-domain scans (mostly Wikimedia Commons via
+  stable `Special:FilePath` URLs, filenames pulled from the Commons API, not guessed);
+  `docs/rights/image-ledger.json` records each one. Book T's paintings and glyphs live in
+  `tarot/book-t/`; their prompts are in [`tarot/book-t/PROMPTS.md`](tarot/book-t/PROMPTS.md).
+- **Generated pages:** `card/`, `book-t/`, `deck/` and `sitemap.xml` are written by
+  `scripts/build_card_pages.py`; never hand-edit them. Book T itself is built by
+  `scripts/build_book_t_deck.py`. Run `python scripts/check_all.py` before a pull request.
+- **Games:** `pages/games/`. The Jester's Run is `jesters-run.html` and `jesters-run-engine.js`.
+- **Printing:** `print-products.json` lists each deck's print status and rights; the print
+  itself goes through recursive.eco's Game Crafter integration (`docs/games/PRINT-BUTTON.md`
+  in the recursive-eco repo).
 - **Assembly:** the grammar JSONs are standalone data now — **to change a deck, edit
   `tarot/<slug>/grammar.json` directly.** The one-shot scripts that first built them
   (`build_tarot_collection.py`, `stamp_canonical_repo.py`, the per-deck `build_*.py`) have
@@ -151,8 +215,8 @@ meta-grammar uses the platform's *reference-item* structure (see `GRAMMAR_FORMAT
 | [`GRAMMAR_FORMAT.md`](GRAMMAR_FORMAT.md) | The grammar-JSON shape (the contract) — mirrored copy; canonical version is [`recursive.eco-schemas/GRAMMAR_FORMAT.md`](https://github.com/PlayfulProcess/recursive.eco-schemas/blob/main/GRAMMAR_FORMAT.md). |
 | [`EMERGENCES.md`](EMERGENCES.md) | The cataloguing model — emergences as patterns over referenced leaves; the source-of-truth contract; how it carries to recursive.eco. |
 | [`MULTI_LENS_PLAN.md`](MULTI_LENS_PLAN.md) | How an emergence picks its renderer (`render_as` / lens). |
-| [`FUTURE_PLAN.md`](FUTURE_PLAN.md) | Roadmap. |
-| [`docs/plan/NEXT-SESSIONS.md`](docs/plan/NEXT-SESSIONS.md) | Live session handoff: what's done, what's queued, per-deck image status. |
+| [`CLAUDE.md`](CLAUDE.md) | The working rules and the map of every script: the most up-to-date description of how the repo works. |
+| [`FUTURE_PLAN.md`](FUTURE_PLAN.md), [`docs/plan/NEXT-SESSIONS.md`](docs/plan/NEXT-SESSIONS.md) | Older roadmaps (from June 2026), kept for history; the current state is at the top of this file. |
 | [`research/`](research/) | Per-deck history essays (`00`–`14`), `AUDIT-historical-claims.md`, `ENRICHMENT_PLAN.md`. |
 
 > Transparency: these grammars are **AI-assisted** (drafted with Claude, reviewed by the
@@ -168,7 +232,10 @@ Corrections from historians are the most valuable thing this repo can receive.
   Open a GitHub **issue** or a **pull request** against the relevant
   `tarot/<slug>/grammar.json`. This repo is the canonical source, so a merged PR here
   is what the platform re-indexes.
-- **Copyright:** PD sources only; paraphrase + attribute, never copy copyrighted text
+- **New decks and games** are welcome too: a deck you made under an open licence, a spread, a
+  course, or a change to The Jester's Run's rules.
+- **Copyright:** public-domain sources, or work under an open licence with its credit;
+  paraphrase + attribute, never copy copyrighted text
   (see `CLAUDE.md` → *Copyright Boundaries*). Forum posts and modern deck art are
   copyrighted — cite, don't reproduce.
 - **Attribution:** contributors are credited in each grammar's `_grammar_commons.attribution`.
