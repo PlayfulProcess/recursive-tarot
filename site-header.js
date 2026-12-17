@@ -15,7 +15,7 @@
  *   Home (house) · Views (eye) · Courses (the continuous-play glyph; it also holds the
  *   Golden Dawn group: Tree of Life map, Glossary, Book T) · Play (a pair of dice) ·
  *   Contribute (the pencil, recursive.eco's Create glyph) · GitHub (its mark).
- *   Shop is hidden until the decks exist (TOOLS → `hidden`); pages/shop.html stays.
+ *   Shop: shown since Dec 17 2026, when the first decks went on sale at cost.
  * The row never wraps: fitRow() measures it and steps down one level at a time —
  * labels off, then the brand name, then Sign in and GitHub move into the Home menu.
  */
@@ -83,8 +83,8 @@
   // [key, label, href, cssClass, external?, hidden?]
   const TOOLS = [
     ['contribute', 'Contribute', PFX + 'pages/contribute.html', 't-contribute'],
-    // Shop: hidden until there are decks to sell (Oct 8 2026); the page is kept.
-    ['shop',   'Shop',    PFX + 'pages/shop.html',          't-shop', false, true],
+    // Shop: shown since Dec 17 2026 (Book T and AI Arcana at cost on The Game Crafter).
+    ['shop',   'Shop',    PFX + 'pages/shop.html',          't-shop'],
     ['github', 'GitHub',  'https://github.com/PlayfulProcess/recursive-tarot', 't-github', true],
   ];
   const GITHUB_URL = 'https://github.com/PlayfulProcess/recursive-tarot';
