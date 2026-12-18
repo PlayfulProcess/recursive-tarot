@@ -132,6 +132,20 @@ PlayfulProcess, after the Nov 28 review of all 78 paintings ([the review](../../
 - **Eight of Pentacles**: "each of the eight gold disks is drawn as concentric gold rings with a small white centre and twelve thin white rays running from the centre out to the rim, like an astrological wheel; no star, no cross on them."
 - **Three of Swords**: "the central sword's blade has split a red five-petalled rose into two halves that fly apart to the left and right of the blade; red petals scatter and fall around them. The rose has no stem and no leaves, and no rays come from it."
 
+## Round 7 (Dec 18 2026)
+
+PlayfulProcess, after round 6: the hands and textures were still uneven, some hands did not hold their swords, the lotuses of the Nine of Cups looked frail and dying, the Magus and High Priestess were flat, Strength's sword hung in the air. The Daughter of the Mighty Ones (the Empress) was the style she wanted everywhere, with its hands and its textured sky. She chose to repaint the whole deck at once ("ok", about $18), so every card shares one style reference. `set: false`, 82 pictures, about $25 of recursive.eco credit. Kept as they were: the Empress, Emperor, Chariot, Hermit, Wheel, Universe and Ace of Wands.
+
+- **Small cards and Keys** (Nano Banana 2.1): the Empress painting as the reference picture, and "Use the reference picture ONLY for its style: rich vintage chromolithograph, fine engraved linework with delicate hatching, soft painted modelling, warm glowing light, aged paper texture; do not copy its figure. In that style: COUNT FIRST: …" then the card's kept prompt, its count and layout first. Each card checked against Book T's description on contact sheets; wrong counts re-run.
+- **Courts, the Devil, the Ace of Pentacles and Swords 4, 5, 7, 8** (Nano Banana Pro): the card's own earlier painting as reference, "Keep the EXACT composition of the reference picture … Count them and keep them … Change ONLY the style, completely: a rich vintage chromolithograph …". With the Empress as reference these cards lost their counts or their crests; from their own paintings they kept both. The Swords were then asked for larger, radiant hands rising from billowing clouds; the Eight of Swords for two blades in each of the four fists.
+- **The Aces of Cups and Swords** (Pro): from their round-4 and round-5 paintings, so the Heh in the fountain's spray and the six Vavs from the sword's point stay.
+- **Eight of Pentacles** (Pro): the first round-7 painting edited so each disc is like the Ace's (five rings, white centre, red Greek cross, twelve white rays).
+- **Strength**: the sword moved from the air above her to her girdle, wrapped in flame. **The Hanged Man**: legs checked, the crossed leg continuous.
+- **The Devil, print version**: the round-7 painting edited so the three figures wear loincloths.
+- **Margins**: 24 paintings came back with a painted paper margin; it was trimmed by script so each picture fills the deck's frame.
+
+The earlier painting of each card stays in its illustrations, its edition ending "before the Dec 18 2026 repaint (round 7)".
+
 ## Round 6 (Dec 18 2026)
 
 PlayfulProcess: two styles of hands and flowers in the deck, one naive and one natural; she wants the natural, textured one everywhere, and the King of Earth's texture to match the other Kings ("Repaint all 18"). Each card's own painting (or composite) as the reference picture, `set: false`, Nano Banana 2.1, 20 pictures, $3.00 of recursive.eco credit. Every count kept from the reference; checked on contact sheets against the round-1 table.
