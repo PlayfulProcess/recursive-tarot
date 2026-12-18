@@ -43,6 +43,14 @@ ROOT = ico.ROOT
 DECK = ico.DECK
 OUT = os.path.join(ROOT, 'tarot', 'book-t', 'painted-symbols')
 URL = 'https://tarot.recursive.eco/tarot/book-t/painted-symbols/%s.svg'
+# Dec 18 2026: the node's image_url is a WebP rendered from the SVG, not the SVG itself. A browser shrinks
+# a picture inside an SVG with rough resampling, so the engraved lines on long sword blades broke into
+# stair-steps at card size (her words: "Some swords seems picelades in a werid way like the 6 of swords").
+# A plain picture is shrunk cleanly. The SVG stays the source and the "painted with its symbols" edition.
+WEB = os.path.join(OUT, 'web')
+WEB_URL = 'https://tarot.recursive.eco/tarot/book-t/painted-symbols/web/%s.webp'
+WEB_W = 840  # 1.5x the SVG's width: sharp up to ~420 css px on a 2x screen, about 150 KB a card
+WEB_STAMP = os.path.join(WEB, '_sources.json')  # card id -> sha1 of the SVG each WebP was rendered from
 EDITION = 'Book T deck, painted with its symbols'
 ARTIST = ("AI painting (%s) from Book T's words, prompt by PlayfulProcess, framed by "
           "the deck's glyphs (drawn for this site) in Book T's order, composed by script "
@@ -464,7 +472,31 @@ def with_illustration(node):
     for i in ills:
         i.pop('is_primary', None)
     m['illustrations'] = [entry] + ills
-    node['image_url'] = entry['url']
+    node['image_url'] = WEB_URL % node['id']
+
+
+def sync_web(ids, check):
+    """Render each card's SVG to WEB/<id>.webp when the SVG changed since the last render; return the
+    ids that were (or, with check, would be) rendered."""
+    import hashlib
+    stamps = json.load(open(WEB_STAMP, encoding='utf-8')) if os.path.exists(WEB_STAMP) else {}
+    todo = []
+    for i in ids:
+        sha = hashlib.sha1(open(os.path.join(OUT, i + '.svg'), 'rb').read()).hexdigest()
+        if stamps.get(i) != sha or not os.path.exists(os.path.join(WEB, i + '.webp')):
+            todo.append((i, sha))
+    if check or not todo:
+        return [i for i, _ in todo]
+    import resvg_py
+    from PIL import Image
+    os.makedirs(WEB, exist_ok=True)
+    for i, sha in todo:
+        png = bytes(resvg_py.svg_to_bytes(svg_path=os.path.join(OUT, i + '.svg'), width=WEB_W))
+        Image.open(io.BytesIO(png)).save(os.path.join(WEB, i + '.webp'), 'WEBP', quality=86, method=6)
+        stamps[i] = sha
+    with open(WEB_STAMP, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(json.dumps(dict(sorted(stamps.items())), indent=1) + '\n')
+    return [i for i, _ in todo]
 
 
 def render_pngs(ids, out_dir):
@@ -547,6 +579,7 @@ def main():
                 if not a.check:
                     with open(rp, 'w', encoding='utf-8', newline='\n') as fh:
                         fh.write(want)
+    stale += ['web/' + i for i in sync_web(done, a.check)]
     out_json = json.dumps(g, ensure_ascii=False, indent=2) + '\n'
     grammar_stale = not only and out_json != cur_json
     if a.check:
