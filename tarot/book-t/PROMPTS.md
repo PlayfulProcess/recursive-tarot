@@ -132,6 +132,16 @@ PlayfulProcess, after the Nov 28 review of all 78 paintings ([the review](../../
 - **Eight of Pentacles**: "each of the eight gold disks is drawn as concentric gold rings with a small white centre and twelve thin white rays running from the centre out to the rim, like an astrological wheel; no star, no cross on them."
 - **Three of Swords**: "the central sword's blade has split a red five-petalled rose into two halves that fly apart to the left and right of the blade; red petals scatter and fall around them. The rose has no stem and no leaves, and no rays come from it."
 
+## Round 6 (Dec 18 2026)
+
+PlayfulProcess: two styles of hands and flowers in the deck, one naive and one natural; she wants the natural, textured one everywhere, and the King of Earth's texture to match the other Kings ("Repaint all 18"). Each card's own painting (or composite) as the reference picture, `set: false`, Nano Banana 2.1, 20 pictures, $3.00 of recursive.eco credit. Every count kept from the reference; checked on contact sheets against the round-1 table.
+
+- **Painted cards** (Blasted Tower, Seven and Nine of Pentacles, Ace of Wands, Ace of Pentacles, King of Earth): "Repaint the reference picture keeping its composition and every count exactly: … Change only the painting style: a rich, naturalistic gouache illustration like a fine early-20th-century tarot painting. Visible brush texture and paper grain, modelled light and shadow. The hand is a naturalistic white radiant hand with modelled fingers and knuckles … rising from a soft painted cloud." The King of Earth also: "Replace the bright cyan sky with a soft painted sky of pale gold and grey-blue; tone down every colour to warm, natural, earthen hues." The Tower: the two falling men "fully painted … at a larger, readable size".
+- **Composites** (Cups 7-10, Swords 4-10, Two of Pentacles): the same, starting "COUNT FIRST: exactly N …" with the card's count and layout from the round-1 table, and "no sleeves" on every hand.
+- **Second tries**: the Ace of Wands' hand came back with a sleeve ("One change: the hand has NO sleeve and no cuff … its wrist comes straight out of the soft white cloud"); the Ace of Pentacles lost its twelve rays ("One change: inside the great pentacle, TWELVE thin straight white rays run from the white centre out … to the gold rim").
+
+The earlier painting or composite of each card stays in its illustrations, its edition ending "before the Dec 18 2026 repaint (round 6)".
+
 ## The twenty-two Keys
 
 ### Spirit of Αἰθήρ (The Foolish Man)
