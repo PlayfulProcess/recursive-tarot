@@ -466,7 +466,7 @@ def with_illustration(node):
     set's entry goes first in `metadata.illustrations`, carries `is_primary`, and is the node's
     `image_url`. The other sets stay in the list, in their order, one tap away."""
     m = node['metadata']
-    entry = {'url': URL % node['id'], 'artist': ARTIST % painter(node), 'edition': EDITION, 'license': 'CC-BY-SA-4.0',
+    entry = {'url': WEB_URL % node['id'], 'svg': URL % node['id'], 'artist': ARTIST % painter(node), 'edition': EDITION, 'license': 'CC-BY-SA-4.0',
              'is_primary': True}
     ills = [dict(i) for i in (m.get('illustrations') or []) if i.get('edition') != EDITION]
     for i in ills:
