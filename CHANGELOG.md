@@ -2,6 +2,13 @@
 
 Newest first. One bullet per shipped thing.
 
+## Jan 1 2027 — Book T: thirteen paintings now show the number of objects Book T gives
+
+- Wands 4 to 10, Swords 8, 9 and 10, Cups 6 and 7 and the Eight of Pentacles, corrected by script from the deck's own
+  paintings (`scripts/fix_book_t_counts.py`, `scripts/fix_book_t_hands.py`), no image model. Book T's text is unchanged.
+- The pictures are files in `tarot/book-t/paintings/`; each card keeps its earlier painting in its illustrations.
+- The credits no longer say every count was checked: the Dec 18 2026 repaint had missed these thirteen.
+
 ## Oct 20 2026 — Book T's linocut, second pass
 
 Her "ok" to the proposed second pass.
