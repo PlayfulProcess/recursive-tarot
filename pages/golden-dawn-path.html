@@ -172,9 +172,22 @@
 
   let KEYS = {};       // tree_path -> key
   let PATHS = {};      // tree_path -> [sephA, sephB]
+  // the 56 suit cards, for the recorder's ?mode=deck: Aces to Tens by the sphere their card names; the courts on
+  // the Golden Dawn's four seats (Knights Chokmah, Queens Binah, Princes Tiphareth, Princesses Malkuth)
+  const SUITS = [];
+  const COURT_SEAT = { knight: 2, queen: 3, prince: 6, princess: 10 }, SUIT_ORDER = ['wands', 'cups', 'swords', 'pentacles'];
+  function readSuitCard(n, m) {
+    const [suit, rank] = n.id.split('-'), sp = COURT_SEAT[rank] || Number(rank) || 1;
+    const ill = (m.illustrations || []).find(i => /painted with its symbols/i.test(i.edition || ''));
+    const paras = String(m.print_booklet || '').split('\n\n').filter(x => !/ill dignified/i.test(x));
+    const line = paras.filter(x => x.length > 40 || paras.length === 1).pop() || paras.pop() || '';
+    SUITS.push({ id: n.id, n: sp, suit: SUIT_ORDER.indexOf(suit), court: !!COURT_SEAT[rank], title: n.name, name1912: m.card_name_1912,
+      attr: m.decan || m.element, glyphs: glyphIds(String(m.decan || m.element).replace(' in ', ' and ')), img: ill ? localUrl(ill.url) : '', line: firstSentence(line) });
+  }
   function readDeck(deck) {
     for (const n of deck.nodes || []) {
       const m = n.metadata || {};
+      if (/^(wands|cups|swords|pentacles)-/.test(n.id)) { readSuitCard(n, m); continue; }
       if (n.category !== 'keys' || !m.tree_path) continue;
       const cor = (n.sections || {}).Correspondences || '';
       const j = cor.match(/path (\d+) joins \[(\w+)\][^\[]*\[(\w+)\]/);
@@ -281,6 +294,13 @@
         steps.push({ kind: p ? 'key' : 'seph', from, to, path: p });
       }
     } else {
+      if (mode === 'deck') {
+        // All 78: the suit cards down the ten spheres, then the Keys back up the 22 paths.
+        let at = null;
+        for (const sp of SEPH) SUITS.filter(c => c.n === sp.n).sort((a, b) => b.court - a.court || a.suit - b.suit).forEach(c => {
+          steps.push({ kind: 'card', card: c, from: at && at !== sp.id ? at : null, to: sp.id, path: null }); at = sp.id;
+        });
+      }
       // The Path of the Serpent: the 22 paths from 32 up to 11, each walked upward.
       Object.keys(PATHS).map(Number).sort((a, b) => b - a).forEach(p => {
         let [a, b] = PATHS[p].map(id => BY[id]);
@@ -332,7 +352,7 @@
   const useGlyph = (id, x, y, s, cls = '') => glyphCache[id] ? `<use href="#g-${id}" class="${cls}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}"/>` : '';
 
   /* ---------- state ---------- */
-  let mode = q.get('mode') === 'descent' ? 'descent' : 'ascent';
+  let mode = ['descent', 'deck'].includes(q.get('mode')) ? q.get('mode') : 'ascent';
   let speed = Number(q.get('speed')) || 1;
   let steps = [], L = null, t = 0, playing = false, stopAt = null, last = 0;
   const forcedAspect = q.get('aspect');
@@ -385,8 +405,8 @@
   /* the card (or, for a sephirah step, its sphere) in the slot, at full size */
   function cardMarkup(s) {
     const C = L.card;
-    if (s.kind === 'key') {
-      const k = KEYS[s.path];
+    if (s.kind === 'key' || s.kind === 'card') {
+      const k = s.card || KEYS[s.path];
       return `<rect class="card-shadow" x="${C.x + 8}" y="${C.y + 10}" width="${C.w}" height="${C.h}" rx="16"/>
         <image href="${esc(k.img)}" x="${C.x}" y="${C.y}" width="${C.w}" height="${C.h}" preserveAspectRatio="xMidYMid meet"/>`;
     }
@@ -400,7 +420,7 @@
   function wordsMarkup(s, i) {
     const X = L.text, x = X.x;
     let y = X.y, o = '';
-    const journey = mode === 'descent' ? 'The Lightning Flash' : 'The Path of the Serpent';
+    const journey = mode === 'descent' || s.card ? 'The Lightning Flash' : 'The Path of the Serpent';
     const from = s.from ? BY[s.from].name : null, to = BY[s.to].name;
     o += `<text class="t-count" x="${x}" y="${y}" font-size="${X.count}">${i + 1} / ${steps.length} · ${journey}</text>`;
     y += X.count * 2.2;
@@ -420,6 +440,20 @@
       y += gs + X.quote * 1.3;
       const qs = wrap('“' + k.line + '”', X.wrapQuote);
       for (const ln of qs) { o += `<text class="t-quote" x="${x}" y="${y}" font-size="${X.quote}">${esc(ln)}</text>`; y += X.quote * 1.32; }
+      o += `<text class="t-src" x="${x}" y="${y + X.src * .4}" font-size="${X.src}">Book T, The Equinox I(8), 1912</text>`;
+    } else if (s.card) {
+      const k = s.card, sp = BY[s.to], gs = X.name * 2.1;
+      o += `<text class="t-kick" x="${x}" y="${y}" font-size="${X.kick}">${sp.n} · ${esc(sp.name)}, ${esc(sp.en)}</text>`;
+      y += X.title * 1.35;
+      for (const ln of wrap(k.title, X.wrapTitle)) { o += `<text class="t-title" x="${x}" y="${y}" font-size="${X.title}">${esc(ln)}</text>`; y += X.title * 1.12; }
+      y += X.name * .5;
+      o += `<text class="t-name" x="${x}" y="${y}" font-size="${X.name}">${esc(k.name1912)}</text>`;
+      y += X.name * 1.1;
+      let gx = x;
+      k.glyphs.forEach(g => { o += useGlyph(g, gx + gs * .36, y + gs * .5, gs * .72, 'gl'); gx += gs * .8; });
+      o += `<text class="t-name" x="${gx + gs * .2}" y="${y + gs * .62}" font-size="${X.name}">${esc(k.attr)}</text>`;
+      y += gs + X.quote * 1.3;
+      for (const ln of wrap('“' + k.line + '”', X.wrapQuote)) { o += `<text class="t-quote" x="${x}" y="${y}" font-size="${X.quote}">${esc(ln)}</text>`; y += X.quote * 1.32; }
       o += `<text class="t-src" x="${x}" y="${y + X.src * .4}" font-size="${X.src}">Book T, The Equinox I(8), 1912</text>`;
     } else {
       const sp = BY[s.to];
@@ -499,7 +533,7 @@
     if (sc2 && document.activeElement !== sc2) sc2.value = Math.round(t / steps.length * 1000);
     const cnt = document.getElementById('count'); if (cnt) cnt.textContent = `${i + 1} / ${steps.length}`;
     // what the step means, below the film (a pick holds until the step changes)
-    if (panelStep !== i && !exportMode) { panelStep = i; picked = null; showPanel(stepPanel(i)); }
+    if (panelStep !== i && !exportMode && !s.card) { panelStep = i; picked = null; showPanel(stepPanel(i)); }
   }
 
   /* ---------- a tap on the tree: a path jumps to its step (if this journey walks it), a sphere opens its panel ---------- */
@@ -561,6 +595,7 @@
     if (course.status === 'fulfilled') readCourse(course.value);
     const ids = new Set();
     Object.values(KEYS).forEach(k => { ids.add(k.glyph); k.attrGlyphs.forEach(g => ids.add(g)); });
+    if (mode === 'deck') SUITS.forEach(k => k.glyphs.forEach(g => ids.add(g)));
     await Promise.all([...ids].map(loadGlyph));
     steps = buildSteps(mode);
     document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === mode)));
@@ -572,7 +607,7 @@
     if (!exportMode && PATHS[+q.get('path')]) pick('path', q.get('path'));
     else if (!exportMode && BY[q.get('sephirah')]) pick('seph', q.get('sephirah'));
     // wait for the card pictures, so a capture never catches a blank slot
-    await Promise.all(Object.values(KEYS).map(k => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = k.img; })));
+    await Promise.all([...Object.values(KEYS), ...(mode === 'deck' ? SUITS : [])].map(k => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = k.img; })));
     document.body.dataset.ready = '1';
     if (!exportMode && q.get('autoplay') === '1') setPlaying(true);
   })();

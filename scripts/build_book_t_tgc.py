@@ -326,6 +326,7 @@ def main():
     cards = [n for n in g['nodes'] if n.get('category') in ('aces', 'courts', 'decans', 'keys')]
     if len(cards) != 78:
         raise SystemExit('expected 78 cards, found %d' % len(cards))
+    ps.ORDER.update({n['id']: i + 1 for i, n in enumerate(cards)})  # the numbered ring on each face reads it
     if not a.keep_faces:
         shutil.rmtree(FACES, ignore_errors=True)
     os.makedirs(FACES, exist_ok=True)

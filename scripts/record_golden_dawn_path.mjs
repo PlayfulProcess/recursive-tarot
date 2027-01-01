@@ -8,7 +8,7 @@
     embed=1 leaves out the site header, footer and assistant.)
    2. One still per step:         node scripts/record_golden_dawn_path.mjs --stills
       The whole movie (30 fps):   node scripts/record_golden_dawn_path.mjs --movie
-      Options: --mode ascent|descent   --aspect landscape|portrait (portrait = 9:16)
+      Options: --mode ascent|descent|deck (all 78 cards)   --aspect landscape|portrait (portrait = 9:16)
                --fps 30   --speed 1 (1 = six seconds a step)   --out <folder> (default: the system temp folder)
                --url http://127.0.0.1:8765/pages/golden-dawn-path.html   --chrome <path>
    Frames are drawn by the page's own window.GDPath.render(t), a pure function of time,

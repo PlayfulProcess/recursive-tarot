@@ -8,6 +8,9 @@ Newest first. One bullet per shipped thing.
   paintings (`scripts/fix_book_t_counts.py`, `scripts/fix_book_t_hands.py`), no image model. Book T's text is unchanged.
 - The pictures are files in `tarot/book-t/paintings/`; each card keeps its earlier painting in its illustrations.
 - The credits no longer say every count was checked: the Dec 18 2026 repaint had missed these thirteen.
+- The film page can also play all 78 cards (`pages/golden-dawn-path.html?mode=deck`, no button: for the recorder): the
+  suit cards down the ten spheres, each court on its Golden Dawn seat, then the Keys back up the 22 paths.
+- `scripts/build_book_t_tgc.py` builds the print faces again (it stopped on the numbered ring added Nov 27 2026).
 
 ## Oct 20 2026 — Book T's linocut, second pass
 
